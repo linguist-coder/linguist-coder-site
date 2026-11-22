@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/11/reset-one-attribute-indesign-paragraph-style.html",
+  "title": "Reset One Attribute of an InDesign Paragraph Style to Its Based On Style",
+  "published": "2026-11-22",
+  "updated": "2026-11-22",
+  "tags": [
+   "ExtendScript",
+   "InDesign",
+   "automation"
+  ],
+  "raw_sha256": "2a9bc77ee6dea0278e616b516a12fd6be5bca05d394d8e08142fae990365eb1f",
+  "rewritten_sha256": "2a9bc77ee6dea0278e616b516a12fd6be5bca05d394d8e08142fae990365eb1f",
+  "raw_len": 47546,
+  "images": {},
+  "file": "src/posts/2026/11/reset-one-attribute-indesign-paragraph-style.html"
+ },
+ {
   "path": "/2026/11/check-indesign-toc-against-headings.html",
   "title": "Check an InDesign Table of Contents Against Its Headings Before You Export",
   "published": "2026-11-21T08:05:00.000+09:00",
@@ -232,7 +248,7 @@
    "automation"
   ],
   "raw_sha256": "d0360e645eaf594d0ce21b2d8653dc5f16c743cba4b2bbb9a6844d2e3e07fdbd",
-  "rewritten_sha256": "d0360e645eaf594d0ce21b2d8653dc5f16c743cba4b2bbb9a6844d2e3e07fdbd",
+  "rewritten_sha256": "7ab9a9e91884d4f009055b93b496d95ba3836cd9eed6b497bdea52b18a02c8c9",
   "raw_len": 19116,
   "images": {},
   "file": "src/posts/2026/09/unused-paragraph-style-asks-for-replacement.html"

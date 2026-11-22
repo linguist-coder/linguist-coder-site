@@ -1,0 +1,754 @@
+---
+title: "Reset One Attribute of an InDesign Paragraph Style to Its Based On Style"
+date: 2026-11-22
+updated: 2026-11-22
+permalink: "/2026/11/reset-one-attribute-indesign-paragraph-style.html"
+tags: ["ExtendScript", "InDesign", "automation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/0xPR3cHPFHs" target="_blank" rel="noopener">InDesign Paragraph Style Not Updating? Find What the Child Style Overrides</a></p>
+
+<p>A question on Graphic Design Stack Exchange describes a Caption paragraph style with about fifteen settings of its own. The asker wants to remove just one of them, the font style, so that Caption takes it from its Based On style again. There is no "None" in the menu, and clearing a field such as Size gives an Invalid Entry error. One workaround offered there was to take a screenshot, click Reset To Base, and type the other fourteen settings back in. The accepted answer says that if you set the attribute to the same value as the Based On style, later changes to the parent carry over to the child.</p>
+<p>I tested that answer in InDesign 21.6. It works. I also found a case where it does not show you anything to fix, and wrote a script that lists what a style sets itself and resets the ones you pick.</p>
+<h2>Why a child style stops following its parent</h2>
+<p>A paragraph style based on another style takes every setting from the parent except the ones it sets itself. Open the child's Paragraph Style Options and look at Style Settings on the General page. It reads like this:</p>
+<pre><code>Body + next: [Same style] + Italic + size: 8 pt + space before: 0p6
+</code></pre>
+<p>Everything after "Body +" is set by Caption itself. ("next:" is the Next Style setting, which is not formatting.) If you change the font style in Body, Caption keeps Italic. This is one common reason a paragraph style seems to be "not working": the parent was changed and the child did not move.</p>
+<p>(0p6 is 6 points written in picas. My test document used picas for spacing.)</p>
+<h2>Set it to the parent's value</h2>
+<p>The accepted answer is right. In my test, Body was Regular and Caption was Italic. I set Caption's Font Style to Regular in Paragraph Style Options. Italic disappeared from Style Settings. Then I set Body to Bold, and Caption became Bold too, while its Size stayed at 8 pt.</p>
+<p>So once Caption's Font Style matched Body's, InDesign stopped keeping it in Caption. The script tests below found the same for the other settings I tried, including size, indents, alignment, tabs and GREP styles. Setting the parent's value is how you remove one attribute.</p>
+<p>Reset To Base, the button at the right of Style Settings, removes all of them at once. After clicking it, Style Settings showed only "Body + next: [Same style]".</p>
+<h2>The setting you cannot see</h2>
+<p>This is the case the answer does not cover. Start again with Caption at Space Before 6 pt and Body at 0. Now change Body's Space Before to 6 pt. Both styles have the same value, and "space before" disappears from Caption's Style Settings.</p>
+<figure class="diagram native"><img src="/images/2026/11/reset-one-attribute-indesign-paragraph-style/parent-equal-6pt.png" alt="Style Settings for Caption without space before after the parent was set to the same value" width="784" height="383" loading="lazy"><figcaption>Body set to 6 pt too: space before is gone from Caption&#x27;s Style Settings.</figcaption></figure>
+
+<p>Caption still has its own 6 pt. When I changed Body to 9 pt, Caption stayed at 6 pt, and "space before: 0p6" came back in Style Settings.</p>
+<figure class="diagram native"><img src="/images/2026/11/reset-one-attribute-indesign-paragraph-style/parent-9pt.png" alt="Style Settings for Caption showing space before 0p6 again after the parent changed to 9 pt" width="795" height="406" loading="lazy"><figcaption>Body changed to 9 pt: Caption still has its own 6 pt (0p6), and it is back in Style Settings.</figcaption></figure>
+
+<p>In this test, Style Settings showed what differed from the parent at that moment, not everything the child set. Space Before disappeared from the summary while the values matched, but Caption kept its own value and did not follow Body's next change. In a template that has been edited for years, you cannot tell from the dialog which of these are waiting.</p>
+<h2>What the script shows</h2>
+<p>The script lists the formatting settings the selected style holds itself, with its value and the value it would get from its Based On style. Settings that match the parent right now are marked "same value". Next Style, Based On, keyboard shortcuts and export tags are left out.</p>
+<figure class="diagram native"><img src="/images/2026/11/reset-one-attribute-indesign-paragraph-style/dialog-caption.png" alt="Style overrides dialog for Caption listing Size 8 against 10 and Space Before 6 against 6 marked same value" width="1069" height="735" loading="lazy"><figcaption>The script&#x27;s dialog for Caption. Space Before matches Body, but Caption still holds it.</figcaption></figure>
+
+<p>Select one or more rows and click Reset Selected. The script gives each one the parent's value, then reads the style again and tells you how many are gone. Edit &gt; Undo reverts the whole reset in one step. If the script reports an error, close the dialog and use Undo.</p>
+<p>A few things to know about the list:</p>
+<ul>
+<li>Names follow Paragraph Style Options where I mapped them, such as Size and Space Before. A setting that is not in my table is shown with its internal name split into words.</li>
+<li>Some values are shown the way InDesign stores them: language as a code such as de_DE_2006, and alignment as CenterAlign. Sizes are in points.</li>
+<li>Some settings are listed but marked "Style Options only". The bullet character is one: it is stored as a group of values, and the script does not reset it. Change those in Paragraph Style Options.</li>
+<li>Tabs, nested styles, GREP styles and nested line styles are shown as a number of items. A child that removed all of the parent's GREP styles is listed with 0 items, because that empty list is also a setting of its own. If the parent's list later becomes empty too, the row disappears, and the child stays empty when the parent gets items again.</li>
+<li>When you reset Font Family, InDesign also clears the child's own Font Style. After a reset, the script compares the settings you did not select with their earlier values, sets back any that changed, and tells you. Reset Font Style as well if you want both from the parent. A setting that matched the parent cannot be put back this way, because giving it the parent's value is what removes it, so the script only reports it.</li>
+<li>It works for character styles too. Styles based on [No Paragraph Style] or [None] are not listed, because there is no parent to reset to.</li>
+</ul>
+<h2>How it reads the style</h2>
+<p>There is no scripting property that says whether a child sets an attribute or inherits it. Reading a property gives the value in effect, which is the same in both cases when the values match.</p>
+<p>The exported IDML file does keep the difference. In Resources/Styles.xml, each style's entry has its name and other style information, plus the formatting settings it holds itself. Inherited settings are not in it. So the script exports the document to IDML in your temporary folder, reads Styles.xml, and tries to delete both, also when the export fails. If a file cannot be deleted, it tells you where it is. The document is not changed and does not need to be saved. On a 40-page test document I generated with about 300 paragraph styles, the export and reading took less than half a second.</p>
+<p>To reset a setting, the script sets the child's value to the parent's. For tabs and the nested, GREP and line style lists, it reads the parent's items and copies them into the child. If copying fails, the script tries to put the child's own items back. If that also fails, close the dialog and use Undo. In my tests the child then stopped holding the list, and an item added to the parent later showed up in the child.</p>
+<h2>The script</h2>
+<p><a href="https://github.com/linguist-coder/indesign-style-overrides/releases/latest/download/StyleOverrides.jsx" target="_blank" rel="noopener">Download StyleOverrides.jsx</a> from GitHub, or copy the code below. The test script and its log are in the <a href="https://github.com/linguist-coder/indesign-style-overrides" target="_blank" rel="noopener">repository</a>.</p>
+<p>Save this as <code>StyleOverrides.jsx</code> in your Scripts folder and run it from the Scripts panel. If a paragraph is selected, the dialog opens on its paragraph style. If that style is not based on another style, the dialog says so and opens on the first style in the list. If you have not installed a script before, <a href="https://www.linguist-coder.com/2026/07/your-first-indesign-script-which-pages.html">Your First InDesign Script</a> shows where the folder is and what to watch for when pasting code into a text editor.</p>
+<details>
+<summary>Show the full script</summary>
+<pre><code>// StyleOverrides.jsx
+// Lists the formatting settings a paragraph or character style holds itself
+// (instead of taking them from its Based On style), including ones whose value
+// happens to match the parent, and resets the ones you select to the Based On style.
+//
+// How it reads the style: the script exports the document to a temporary IDML
+// file, reads Resources/Styles.xml, and deletes the temporary files. The
+// document itself is not changed unless you click Reset Selected.
+//
+// Not listed: Next Style, Based On, shortcuts, export tags and other settings
+// that are not formatting. Some listed settings (for example the bullet
+// character) cannot be reset by this script; they are marked &quot;Style Options only&quot;.
+//
+// Tested in InDesign 21.6 on Windows. Edit &gt; Undo reverts a reset in one step.
+// MIT License. Linguist Coder.
+
+#target indesign
+
+var SO_SKIP_ATTRS = {Self: 1, Name: 1, Imported: 1, NextStyle: 1, SplitDocument: 1, EmitCss: 1,
+    StyleUniqueId: 1, IncludeClass: 1, ExtendedKeyboardShortcut: 1, EpubAriaRole: 1,
+    EmptyNestedStyles: 1, EmptyLineStyles: 1, EmptyGrepStyles: 1, KeyboardShortcut: 1};
+// An empty nested / GREP / line style list is recorded only as one of these flags.
+var SO_EMPTY_FLAGS = {EmptyNestedStyles: &quot;AllNestedStyles&quot;, EmptyGrepStyles: &quot;AllGREPStyles&quot;,
+    EmptyLineStyles: &quot;AllLineStyles&quot;};
+var SO_SKIP_PROPS = {BasedOn: 1, PreviewColor: 1};
+var SO_COLLECTIONS = {TabList: &quot;tabStops&quot;, AllNestedStyles: &quot;nestedStyles&quot;,
+    AllGREPStyles: &quot;nestedGrepStyles&quot;, AllLineStyles: &quot;nestedLineStyles&quot;};
+var SO_COLLECTION_FIELDS = {
+    tabStops: [&quot;position&quot;, &quot;alignment&quot;, &quot;alignmentCharacter&quot;, &quot;leader&quot;],
+    nestedStyles: [&quot;appliedCharacterStyle&quot;, &quot;delimiter&quot;, &quot;inclusive&quot;, &quot;repetition&quot;],
+    nestedGrepStyles: [&quot;appliedCharacterStyle&quot;, &quot;grepExpression&quot;],
+    nestedLineStyles: [&quot;appliedCharacterStyle&quot;, &quot;lineCount&quot;]
+};
+
+// Problems met while removing temporary files, shown by the dialog.
+var SO_CLEANUP_ERRORS = [];
+
+function soKind(style) {
+    return (style instanceof CharacterStyle) ? &quot;Character&quot; : &quot;Paragraph&quot;;
+}
+
+function soDocOf(obj) {
+    var p = obj;
+    while (p &amp;&amp; !(p instanceof Document)) p = p.parent;
+    return p;
+}
+
+// Remove a folder and everything in it. Returns paths that could not be removed.
+function soRemoveFolder(folder) {
+    var failed = [];
+    if (!folder.exists) return failed;
+    var items = folder.getFiles();
+    for (var i = 0; i &lt; items.length; i++) {
+        if (items[i] instanceof Folder) failed = failed.concat(soRemoveFolder(items[i]));
+        else if (!items[i].remove()) failed.push(items[i].fsName);
+    }
+    if (!folder.remove()) failed.push(folder.fsName);
+    return failed;
+}
+
+// Export the document to IDML in the temp folder and return Styles.xml as XML.
+// The temporary files are removed whether or not the export or the reading worked.
+function soReadStylesXml(doc) {
+    var stamp = &quot;style_overrides_&quot; + new Date().getTime();
+    var idml = new File(Folder.temp + &quot;/&quot; + stamp + &quot;.idml&quot;);
+    var dir = new Folder(Folder.temp + &quot;/&quot; + stamp);
+    var txt = null;
+    try {
+        var oldLevel = app.scriptPreferences.userInteractionLevel;
+        app.scriptPreferences.userInteractionLevel = UserInteractionLevels.NEVER_INTERACT;
+        try {
+            if (typeof SO_TEST_FAIL != &quot;undefined&quot; &amp;&amp; SO_TEST_FAIL == &quot;export&quot;) {
+                idml.open(&quot;w&quot;); idml.write(&quot;partial&quot;); idml.close();
+                throw new Error(&quot;test: export failed&quot;);
+            }
+            doc.exportFile(ExportFormat.INDESIGN_MARKUP, idml, false);
+        } finally {
+            app.scriptPreferences.userInteractionLevel = oldLevel;
+        }
+        if (typeof SO_TEST_FAIL != &quot;undefined&quot; &amp;&amp; SO_TEST_FAIL == &quot;unpack&quot;) throw new Error(&quot;test: unpack failed&quot;);
+        app.unpackageUCF(idml, dir);
+        var f = new File(dir.fsName + &quot;/Resources/Styles.xml&quot;);
+        f.encoding = &quot;UTF-8&quot;;
+        if (!f.open(&quot;r&quot;)) throw new Error(&quot;Could not open Styles.xml from the exported IDML.&quot;);
+        txt = f.read();
+        f.close();
+    } finally {
+        try { SO_CLEANUP_ERRORS = SO_CLEANUP_ERRORS.concat(soRemoveFolder(dir)); }
+        catch (e1) { SO_CLEANUP_ERRORS.push(dir.fsName + &quot;: &quot; + e1); }
+        try { if (idml.exists &amp;&amp; !idml.remove()) SO_CLEANUP_ERRORS.push(idml.fsName); }
+        catch (e2) { SO_CLEANUP_ERRORS.push(idml.fsName + &quot;: &quot; + e2); }
+    }
+    txt = txt.replace(/^\s*&lt;\?xml[^&gt;]*\?&gt;/, &quot;&quot;);
+    // Keep whitespace inside values (GREP expressions, delimiters) exactly as stored.
+    var oldWs = XML.ignoreWhitespace;
+    XML.ignoreWhitespace = false;
+    try { return new XML(txt); } finally { XML.ignoreWhitespace = oldWs; }
+}
+
+// In IDML a grouped style is named by its full path (&quot;Group:Sub:Style&quot;),
+// with &quot;:&quot; and &quot;\&quot; inside each name escaped by a backslash.
+function soIdmlName(style) {
+    function esc(s) { return s.replace(/\\/g, &quot;\\\\&quot;).replace(/:/g, &quot;\\:&quot;); }
+    var parts = [esc(style.name)];
+    var p = style.parent;
+    while (p instanceof ParagraphStyleGroup || p instanceof CharacterStyleGroup) {
+        parts.unshift(esc(p.name));
+        p = p.parent;
+    }
+    return parts.join(&quot;:&quot;);
+}
+
+function soFindNode(xml, style) {
+    var want = soIdmlName(style);
+    var all = xml.descendants(soKind(style) + &quot;Style&quot;);
+    for (var i = 0; i &lt; all.length(); i++) if (String(all[i].@Name) == want) return all[i];
+    return null;
+}
+
+// BasedOn holds the parent's Self (&quot;ParagraphStyle/Body&quot;), except for the root
+// default style, which is given as a bare &quot;$ID/[No paragraph style]&quot;.
+function soFindBySelf(xml, kind, self) {
+    var all = xml.descendants(kind + &quot;Style&quot;);
+    var alt = kind + &quot;Style/&quot; + self;
+    for (var i = 0; i &lt; all.length(); i++) {
+        var s = String(all[i].@Self);
+        if (s == self || s == alt) return all[i];
+    }
+    return null;
+}
+
+function soCount(n) { return n + (n == 1 ? &quot; item&quot; : &quot; items&quot;); }
+
+// IDML attribute name -&gt; the label used in Paragraph / Character Style Options.
+// Names not in this table are shown with spaces between words (&quot;SpaceBefore&quot; -&gt; &quot;Space Before&quot;).
+var SO_UI_NAMES = {
+    AppliedFont: &quot;Font Family&quot;, FontStyle: &quot;Font Style&quot;, PointSize: &quot;Size&quot;, Leading: &quot;Leading&quot;,
+    KerningMethod: &quot;Kerning&quot;, Tracking: &quot;Tracking&quot;, Capitalization: &quot;Case&quot;, Position: &quot;Position&quot;,
+    Underline: &quot;Underline&quot;, StrikeThru: &quot;Strikethrough&quot;, Ligatures: &quot;Ligatures&quot;, NoBreak: &quot;No Break&quot;,
+    FillColor: &quot;Character Color&quot;, FillTint: &quot;Character Color Tint&quot;, StrokeColor: &quot;Stroke Color&quot;,
+    StrokeWeight: &quot;Stroke Weight&quot;, HorizontalScale: &quot;Horizontal Scale&quot;, VerticalScale: &quot;Vertical Scale&quot;,
+    BaselineShift: &quot;Baseline Shift&quot;, Skew: &quot;Skew (False Italic)&quot;, AppliedLanguage: &quot;Language&quot;,
+    Justification: &quot;Alignment&quot;, LeftIndent: &quot;Left Indent&quot;, RightIndent: &quot;Right Indent&quot;,
+    FirstLineIndent: &quot;First Line Indent&quot;, LastLineIndent: &quot;Last Line Indent&quot;,
+    SpaceBefore: &quot;Space Before&quot;, SpaceAfter: &quot;Space After&quot;, AlignToBaseline: &quot;Align to Grid&quot;,
+    TabList: &quot;Tabs&quot;, AllNestedStyles: &quot;Nested Styles&quot;, AllGREPStyles: &quot;GREP Styles&quot;,
+    AllLineStyles: &quot;Nested Line Styles&quot;, DropCapLines: &quot;Drop Cap Lines&quot;,
+    DropCapCharacters: &quot;Drop Cap Characters&quot;, Hyphenation: &quot;Hyphenate&quot;, Composer: &quot;Composer&quot;,
+    KeepWithNext: &quot;Keep with Next Lines&quot;, KeepLinesTogether: &quot;Keep Lines Together&quot;,
+    KeepAllLinesTogether: &quot;All Lines in Paragraph&quot;, KeepFirstLines: &quot;Keep Lines at Start&quot;,
+    KeepLastLines: &quot;Keep Lines at End&quot;, StartParagraph: &quot;Start Paragraph&quot;,
+    RuleAbove: &quot;Rule Above&quot;, RuleBelow: &quot;Rule Below&quot;, RuleAboveLineWeight: &quot;Rule Above Weight&quot;,
+    RuleBelowLineWeight: &quot;Rule Below Weight&quot;, RuleAboveColor: &quot;Rule Above Color&quot;,
+    RuleBelowColor: &quot;Rule Below Color&quot;, RuleAboveOffset: &quot;Rule Above Offset&quot;,
+    RuleBelowOffset: &quot;Rule Below Offset&quot;, BulletsAndNumberingListType: &quot;List Type&quot;,
+    BulletChar: &quot;Bullet Character&quot;, AppliedNumberingList: &quot;Numbering List&quot;,
+    SpanColumnType: &quot;Paragraph Layout&quot;, ParagraphShadingOn: &quot;Paragraph Shading&quot;,
+    ParagraphBorderOn: &quot;Paragraph Border&quot;,
+    OTFContextualAlternate: &quot;OpenType Contextual Alternates&quot;, OTFDiscretionaryLigature: &quot;OpenType Discretionary Ligatures&quot;
+};
+
+function soUiName(key) {
+    if (SO_UI_NAMES.hasOwnProperty(key)) return SO_UI_NAMES[key];
+    return key.replace(/([a-z0-9])([A-Z])/g, &quot;$1 $2&quot;).replace(/([A-Z]+)([A-Z][a-z])/g, &quot;$1 $2&quot;);
+}
+
+// &quot;Color/Red&quot; -&gt; &quot;Red&quot;, &quot;CharacterStyle/Emph&quot; -&gt; &quot;Emph&quot;, &quot;$ID/English: USA&quot; -&gt; &quot;English: USA&quot;.
+function soShowValue(v) {
+    return String(v).replace(/^(Color|Swatch|Tint|Gradient|MixedInk|CharacterStyle|ParagraphStyle|NumberingList|Language)\//, &quot;&quot;).replace(/^\$ID\//, &quot;&quot;);
+}
+
+// Exact text of an element, attributes and children included, for comparing
+// a child's setting with its parent's. Whitespace inside values is kept.
+function soSig(x) {
+    var s = String(x.name());
+    var at = x.attributes();
+    for (var i = 0; i &lt; at.length(); i++) s += &quot; &quot; + at[i].name() + &quot;=&quot; + String(at[i]);
+    var kids = x.elements();
+    if (!kids.length()) return s + &quot;=&quot; + String(x.text());
+    var parts = [];
+    for (var k = 0; k &lt; kids.length(); k++) parts.push(soSig(kids[k]));
+    return s + &quot;{&quot; + parts.join(&quot;|&quot;) + &quot;}&quot;;
+}
+
+// A setting stored as a record (attributes or child elements), such as BulletChar.
+function soIsRecord(x) {
+    if (x.elements().length()) return true;
+    var at = x.attributes();
+    for (var i = 0; i &lt; at.length(); i++) if (String(at[i].name()) != &quot;type&quot;) return true;
+    return false;
+}
+
+function soRecordText(x) {
+    var at = x.attributes(), parts = [];
+    for (var i = 0; i &lt; at.length(); i++) if (String(at[i].name()) != &quot;type&quot;) parts.push(at[i].name() + &quot;=&quot; + String(at[i]));
+    if (x.elements().length()) parts.push(&quot;(more settings)&quot;);
+    return parts.join(&quot;, &quot;);
+}
+
+// Settings stored on one style element.
+// values[key] = text shown in the dialog, sigs[key] = text used to compare with the parent,
+// records[key] = true for record settings (not reset by this script).
+// emptyOnly[key] = true when an Empty...Styles=&quot;true&quot; flag is the only record of a
+// nested / GREP / line style list (the style has an explicitly empty list, or the
+// list is empty all the way up; the caller tells these apart).
+function soStored(node) {
+    var out = {keys: [], values: {}, sigs: {}, emptyOnly: {}, records: {}};
+    function put(k, v, sig) { out.keys.push(k); out.values[k] = v; out.sigs[k] = sig; }
+    var attrs = node.attributes();
+    for (var i = 0; i &lt; attrs.length(); i++) {
+        var n = String(attrs[i].name());
+        if (SO_SKIP_ATTRS[n]) continue;
+        put(n, String(attrs[i]), String(attrs[i]));
+    }
+    var props = node.child(&quot;Properties&quot;);
+    if (props.length()) {
+        var kids = props[0].elements();
+        for (var j = 0; j &lt; kids.length(); j++) {
+            var pn = String(kids[j].name());
+            if (SO_SKIP_PROPS[pn]) continue;
+            if (SO_COLLECTIONS[pn]) {
+                put(pn, soCount(kids[j].child(&quot;ListItem&quot;).length()), soSig(kids[j]));
+            } else if (soIsRecord(kids[j])) {
+                put(pn, soRecordText(kids[j]), soSig(kids[j]));
+                out.records[pn] = true;
+            } else {
+                put(pn, String(kids[j].text()), soSig(kids[j]));
+            }
+        }
+    }
+    for (var e in SO_EMPTY_FLAGS) {
+        var list = SO_EMPTY_FLAGS[e];
+        if (String(node.attribute(e)) == &quot;true&quot; &amp;&amp; !out.sigs.hasOwnProperty(list)) {
+            put(list, soCount(0), &quot;&quot;);
+            out.emptyOnly[list] = true;
+        }
+    }
+    return out;
+}
+
+function soBasedOnSelf(node) {
+    var props = node.child(&quot;Properties&quot;);
+    if (!props.length()) return null;
+    var b = props[0].child(&quot;BasedOn&quot;);
+    if (!b.length()) return null;
+    var s = String(b[0].text());
+    return s || null;
+}
+
+// What the style would get from its Based On chain for one key: {value, sig}.
+function soParentValue(xml, kind, node, key) {
+    var self = soBasedOnSelf(node);
+    var guard = 0;
+    while (self &amp;&amp; guard++ &lt; 50) {
+        var pn = soFindBySelf(xml, kind, self);
+        if (!pn) break;
+        var st = soStored(pn);
+        if (st.sigs.hasOwnProperty(key)) return {value: st.values[key], sig: st.sigs[key]};
+        self = soBasedOnSelf(pn);
+    }
+    return SO_COLLECTIONS[key] ? {value: soCount(0), sig: &quot;&quot;} : {value: &quot;(default)&quot;, sig: &quot;(default)&quot;};
+}
+
+// IDML name -&gt; {name, writable} of the scripting property, or null.
+// Matched without regard to case (&quot;OTFHVKana&quot; -&gt; &quot;otfHVKana&quot;).
+function soProp(style, key) {
+    if (SO_COLLECTIONS[key]) return {name: SO_COLLECTIONS[key], writable: true};
+    var want = key.toLowerCase();
+    var props = style.reflect.properties;
+    for (var i = 0; i &lt; props.length; i++) {
+        if (props[i].name.toLowerCase() == want) return {name: props[i].name, writable: props[i].type != &quot;readonly&quot;};
+    }
+    return null;
+}
+
+// [No Paragraph Style] and [None] throw &quot;Invalid request on a root style&quot; when
+// basedOn is read, so a throw also means &quot;root&quot;.
+function soIsRootStyle(style) {
+    var b;
+    try { b = style.basedOn; } catch (e) { return true; }
+    return !b || typeof b == &quot;string&quot; || b.name == &quot;[No Paragraph Style]&quot; || b.name == &quot;[None]&quot;;
+}
+
+// Main read function: list what the style holds itself.
+// Returns [{key, label, prop, canReset, value, parentValue, sameAsParent}],
+// or a string explaining why not.
+function listOverrides(doc, style, xml) {
+    if (soIsRootStyle(style)) return &quot;\&quot;&quot; + style.name + &quot;\&quot; is not based on another style.&quot;;
+    xml = xml || soReadStylesXml(doc);
+    var node = soFindNode(xml, style);
+    if (!node) return &quot;Could not find \&quot;&quot; + style.name + &quot;\&quot; in the exported styles.&quot;;
+    var kind = soKind(style);
+    var st = soStored(node);
+    var rows = [];
+    for (var i = 0; i &lt; st.keys.length; i++) {
+        var k = st.keys[i];
+        var pv = soParentValue(xml, kind, node, k);
+        // An empty list only counts as held by this style when the parent's list is not empty.
+        if (st.emptyOnly[k] &amp;&amp; pv.sig == &quot;&quot;) continue;
+        var p = soProp(style, k);
+        rows.push({key: k, label: soUiName(k), prop: p ? p.name : null,
+            canReset: !!(p &amp;&amp; p.writable &amp;&amp; !st.records[k]),
+            value: soShowValue(st.values[k]), parentValue: soShowValue(pv.value),
+            sameAsParent: st.sigs[k] == pv.sig});
+    }
+    return rows;
+}
+
+function soReadItems(coll, fields) {
+    var specs = [];
+    for (var i = 0; i &lt; coll.length; i++) {
+        var spec = {};
+        for (var f = 0; f &lt; fields.length; f++) spec[fields[f]] = coll[i][fields[f]];
+        specs.push(spec);
+    }
+    return specs;
+}
+
+function soReplaceItems(style, prop, specs) {
+    // Remove one at a time from the end (everyItem().remove() fails on GREP styles).
+    for (var r = style[prop].length - 1; r &gt;= 0; r--) style[prop][r].remove();
+    for (var s = 0; s &lt; specs.length; s++) {
+        if (typeof SO_TEST_FAIL != &quot;undefined&quot; &amp;&amp; SO_TEST_FAIL == &quot;add&quot; &amp;&amp; s == 0 &amp;&amp; specs !== SO_RESTORING) throw new Error(&quot;test: add failed&quot;);
+        if (typeof SO_TEST_FAIL != &quot;undefined&quot; &amp;&amp; SO_TEST_FAIL == &quot;addall&quot;) throw new Error(&quot;test: add failed&quot;);
+        style[prop].add(specs[s]);
+    }
+}
+var SO_RESTORING = null;
+
+function soCopyCollection(style, prop) {
+    var fields = SO_COLLECTION_FIELDS[prop];
+    // Read everything first. While the child inherits, its collection shows the
+    // parent's items, so removing first would leave nothing to copy. A field that
+    // cannot be read stops the reset before anything is removed.
+    var theirs = soReadItems(style.basedOn[prop], fields);
+    var mine = soReadItems(style[prop], fields);
+    try {
+        soReplaceItems(style, prop, theirs);
+    } catch (e) {
+        // Try to put the child's own items back, and say whether that worked.
+        try { SO_RESTORING = mine; soReplaceItems(style, prop, mine); }
+        catch (e2) { throw new Error(&quot;copying failed (&quot; + e + &quot;) and putting the style's own items back also failed (&quot; + e2 + &quot;)&quot;); }
+        finally { SO_RESTORING = null; }
+        throw new Error(&quot;copying failed (&quot; + e + &quot;); the style's own items were put back&quot;);
+    }
+}
+
+// A value as text, for comparing a setting before and after.
+// A font is compared by family only: its name also carries the font style, which
+// is a separate setting (resetting Font Style changes the font's name).
+function soValKey(v) {
+    try { if (v instanceof Font) return &quot;F:&quot; + v.fontFamily; } catch (e0) {}
+    try { if (v &amp;&amp; v.name !== undefined) return &quot;N:&quot; + v.name; } catch (e) {}
+    return &quot;S:&quot; + String(v);
+}
+
+// Read the style's list and require a real result (not a message).
+function soMustList(doc, style, xml) {
+    var r = listOverrides(doc, style, xml);
+    if (typeof r == &quot;string&quot;) throw new Error(r);
+    return r;
+}
+
+// Reset the given rows to the Based On style, in one Undo step.
+// before = the full list for this style (from listOverrides); read here when not given.
+//
+// While resetting, InDesign can clear a setting that was not selected (Font Style
+// when Font Family is reset). Each unselected single-value setting is saved first
+// and compared by value afterwards; one that changed is set back. The IDML is read
+// once more after the Undo step to check the result.
+//
+// Returns {errors, snapshotErrors, restored, lost, stillHeld, unverified, xml}.
+// unverified is a message when that last read failed: the reset was applied but not checked.
+function resetOverrides(style, rows, doc, before) {
+    doc = doc || soDocOf(style);
+    before = before || soMustList(doc, style);   // throws before anything is changed
+    var res = {errors: [], snapshotErrors: [], restored: [], lost: [], stillHeld: [], unverified: null, xml: null};
+    var picked = {};
+    for (var i = 0; i &lt; rows.length; i++) picked[rows[i].key] = true;
+    var keep = [];
+    function run() {
+        for (var b = 0; b &lt; before.length; b++) {
+            var row = before[b];
+            if (picked[row.key] || !row.canReset || SO_COLLECTIONS[row.key]) continue;
+            try { var v = style[row.prop]; keep.push({row: row, value: v, key: soValKey(v)}); }
+            catch (e0) { res.snapshotErrors.push(row.label + &quot;: &quot; + e0); }
+        }
+        for (var j = 0; j &lt; rows.length; j++) {
+            var r = rows[j];
+            if (!r.canReset) { res.errors.push(r.label + &quot;: cannot be reset by this script (use Style Options)&quot;); continue; }
+            try {
+                if (SO_COLLECTIONS[r.key]) soCopyCollection(style, r.prop);
+                else style[r.prop] = style.basedOn[r.prop];
+            } catch (e) {
+                res.errors.push(r.label + &quot;: &quot; + (e.message || e));
+            }
+        }
+        for (var k = 0; k &lt; keep.length; k++) {
+            var kp = keep[k], now;
+            try { now = soValKey(style[kp.row.prop]); } catch (e1) { res.lost.push(kp.row.label + &quot; (could not be read: &quot; + e1 + &quot;)&quot;); kp.done = true; continue; }
+            if (now == kp.key) continue;
+            try { style[kp.row.prop] = kp.value; } catch (e2) { res.lost.push(kp.row.label + &quot; (&quot; + e2 + &quot;)&quot;); kp.done = true; continue; }
+            kp.setBack = true;
+        }
+        // Setting something back must not undo a selected reset.
+        for (var m = 0; m &lt; rows.length; m++) {
+            var pr = rows[m];
+            if (!pr.canReset || SO_COLLECTIONS[pr.key]) continue;
+            try {
+                if (soValKey(style[pr.prop]) != soValKey(style.basedOn[pr.prop])) res.errors.push(pr.label + &quot;: does not match the Based On style after the reset&quot;);
+            } catch (e5) { res.errors.push(pr.label + &quot;: could not be checked (&quot; + e5 + &quot;)&quot;); }
+        }
+    }
+    app.doScript(run, ScriptLanguage.JAVASCRIPT, undefined, UndoModes.ENTIRE_SCRIPT, &quot;Reset style settings&quot;);
+
+    // Check the result: read the IDML again (outside the Undo step; reading changes nothing).
+    var after;
+    try {
+        if (typeof SO_TEST_FAIL != &quot;undefined&quot; &amp;&amp; SO_TEST_FAIL == &quot;verify&quot;) throw new Error(&quot;test: verify read failed&quot;);
+        res.xml = soReadStylesXml(doc);
+        after = soMustList(doc, style, res.xml);
+    } catch (e3) {
+        res.unverified = String(e3.message || e3);
+        for (var u = 0; u &lt; keep.length; u++) if (keep[u].setBack) res.restored.push(keep[u].row.label + &quot; (not checked)&quot;);
+        return res;
+    }
+    var held = {};
+    for (var a = 0; a &lt; after.length; a++) held[after[a].key] = after[a];
+    for (var p = 0; p &lt; rows.length; p++) if (held[rows[p].key]) res.stillHeld.push(rows[p].label);
+    for (var q = 0; q &lt; keep.length; q++) {
+        var kq = keep[q];
+        if (kq.done) continue;
+        var valueOk = false;
+        try { valueOk = soValKey(style[kq.row.prop]) == kq.key; } catch (e4) {}
+        if (valueOk &amp;&amp; held[kq.row.key]) { if (kq.setBack) res.restored.push(kq.row.label); }
+        else res.lost.push(kq.row.label + (valueOk ? &quot; (now taken from the Based On style)&quot; : &quot; (value changed)&quot;));
+    }
+    return res;
+}
+
+// ---------- dialog ----------
+
+function soStyleList(doc) {
+    var out = [];
+    var ps = doc.allParagraphStyles, cs = doc.allCharacterStyles;
+    for (var i = 0; i &lt; ps.length; i++) if (!soIsRootStyle(ps[i])) out.push(ps[i]);
+    for (var j = 0; j &lt; cs.length; j++) if (!soIsRootStyle(cs[j])) out.push(cs[j]);
+    return out;
+}
+
+function soLabel(style) {
+    var path = style.name;
+    var p = style.parent;
+    while (p instanceof ParagraphStyleGroup || p instanceof CharacterStyleGroup) { path = p.name + &quot; &gt; &quot; + path; p = p.parent; }
+    return (soKind(style) == &quot;Paragraph&quot; ? &quot;Paragraph: &quot; : &quot;Character: &quot;) + path;
+}
+
+function soSelectedStyle() {
+    if (!app.selection.length) return null;
+    try { return app.selection[0].appliedParagraphStyle || null; } catch (e) { return null; }
+}
+
+function soNote(row) {
+    var n = [];
+    if (row.sameAsParent) n.push(&quot;same value&quot;);
+    if (!row.canReset) n.push(&quot;Style Options only&quot;);
+    return n.join(&quot;; &quot;);
+}
+
+function soMain() {
+    if (!app.documents.length) { alert(&quot;Open a document first.&quot;); return; }
+    var doc = app.activeDocument;
+    var styles = soStyleList(doc);
+    if (!styles.length) { alert(&quot;No style in this document is based on another style.&quot;); return; }
+    var xml;
+    try { xml = soReadStylesXml(doc); }
+    catch (e) { alert(&quot;Could not read the styles (the document could not be exported to IDML).\n&quot; + e); soCleanupNote(); return; }
+
+    var w = new Window(&quot;dialog&quot;, &quot;Style overrides&quot;);
+    w.alignChildren = &quot;fill&quot;;
+    var top = w.add(&quot;group&quot;);
+    top.add(&quot;statictext&quot;, undefined, &quot;Style:&quot;);
+    var dd = top.add(&quot;dropdownlist&quot;);
+    for (var i = 0; i &lt; styles.length; i++) dd.add(&quot;item&quot;, soLabel(styles[i]));
+    var lb = w.add(&quot;listbox&quot;, undefined, &quot;&quot;, {multiselect: true, numberOfColumns: 4, showHeaders: true,
+        columnTitles: [&quot;Setting&quot;, &quot;This style&quot;, &quot;Based On&quot;, &quot;Note&quot;], columnWidths: [200, 150, 150, 160]});
+    lb.preferredSize = [680, 300];
+    var note = w.add(&quot;statictext&quot;, undefined, &quot;&quot;, {multiline: true});
+    note.preferredSize = [680, 34];
+    var btns = w.add(&quot;group&quot;);
+    btns.alignment = &quot;right&quot;;
+    var resetBtn = btns.add(&quot;button&quot;, undefined, &quot;Reset Selected&quot;);
+    btns.add(&quot;button&quot;, undefined, &quot;Close&quot;, {name: &quot;cancel&quot;});
+
+    var rows = [];
+    function load() {
+        lb.removeAll();
+        var style = styles[dd.selection.index];
+        var r = listOverrides(doc, style, xml);
+        if (typeof r == &quot;string&quot;) { rows = []; note.text = r; resetBtn.enabled = false; return; }
+        rows = r;
+        var hidden = 0;
+        for (var k = 0; k &lt; rows.length; k++) {
+            var it = lb.add(&quot;item&quot;, rows[k].label);
+            it.subItems[0].text = rows[k].value;
+            it.subItems[1].text = rows[k].parentValue;
+            it.subItems[2].text = soNote(rows[k]);
+            if (rows[k].sameAsParent) hidden++;
+        }
+        note.text = rows.length ?
+            rows.length + &quot; setting(s) held by this style. &quot; + (hidden ? hidden + &quot; match the Based On value now but will not follow it if it changes. &quot; : &quot;&quot;) +
+            &quot;Sizes are in points.&quot; :
+            &quot;No settings are listed for this style.&quot;;
+        resetBtn.enabled = rows.length &gt; 0;
+    }
+    var start = -1, sel = soSelectedStyle();
+    if (sel) for (var s = 0; s &lt; styles.length; s++) if (styles[s] == sel) { start = s; break; }
+    dd.selection = start &lt; 0 ? 0 : start;
+    load();
+    // The selected paragraph's style is not in the list (for example Body, based on [No Paragraph Style]).
+    if (sel &amp;&amp; start &lt; 0) {
+        var selName = &quot;&quot;;
+        try { selName = sel.name; } catch (e3) {}
+        note.text = &quot;The selected paragraph's style \&quot;&quot; + selName + &quot;\&quot; is not based on another style, so it is not listed.\n&quot; + note.text;
+    }
+    dd.onChange = load;
+    resetBtn.onClick = function () {
+        var picked = [];
+        for (var i = 0; i &lt; lb.items.length; i++) if (lb.items[i].selected) picked.push(rows[i]);
+        if (!picked.length) { alert(&quot;Select one or more settings in the list.&quot;); return; }
+        var style = styles[dd.selection.index];
+        var res;
+        try { res = resetOverrides(style, picked, doc, rows); }
+        catch (e) {
+            alert(&quot;The reset stopped: &quot; + e + &quot;\nClose this dialog and use Edit &gt; Undo if anything changed.&quot;);
+            w.close(); return;
+        }
+        var msg, undo = false;
+        if (res.unverified) {
+            msg = &quot;The reset was applied, but the styles could not be read again to check it:\n&quot; + res.unverified;
+            undo = true;
+        } else {
+            xml = res.xml;
+            load();
+            msg = &quot;Reset &quot; + (picked.length - res.stillHeld.length) + &quot; of &quot; + picked.length + &quot;.&quot;;
+            if (res.stillHeld.length) { msg += &quot;\nStill held by this style: &quot; + res.stillHeld.join(&quot;, &quot;); undo = true; }
+        }
+        if (res.restored.length) msg += &quot;\nInDesign also changed &quot; + res.restored.join(&quot;, &quot;) + &quot;; set back to the old value.&quot;;
+        if (res.lost.length) { msg += &quot;\nNot kept as before: &quot; + res.lost.join(&quot;, &quot;); undo = true; }
+        if (res.snapshotErrors.length) { msg += &quot;\nCould not be saved before the reset, so not checked: &quot; + res.snapshotErrors.join(&quot;, &quot;); undo = true; }
+        if (res.errors.length) { msg += &quot;\n&quot; + res.errors.join(&quot;\n&quot;); undo = true; }
+        if (undo) msg += &quot;\nTo reverse the whole reset, close this dialog and use Edit &gt; Undo.&quot;;
+        alert(msg);
+        if (res.unverified) w.close();
+    };
+    try { w.show(); } finally { soCleanupNote(); }
+}
+
+function soCleanupNote() {
+    if (!SO_CLEANUP_ERRORS.length) return;
+    alert(&quot;Some temporary files could not be removed:\n&quot; + SO_CLEANUP_ERRORS.join(&quot;\n&quot;));
+    SO_CLEANUP_ERRORS = [];
+}
+
+if (typeof STYLE_OVERRIDES_TEST == &quot;undefined&quot;) soMain();
+</code></pre>
+</details>
+<p>If you are cleaning up an old template, <a href="https://www.linguist-coder.com/2026/09/unused-paragraph-style-asks-for-replacement.html">Why InDesign Asks for a Replacement When You Delete an Unused Paragraph Style</a> has a script that lists which styles are based on a style before you delete it.</p>
+<h2>What I tested</h2>
+<p>I tested in InDesign 21.6 on Windows. The cases below were run by a test script that builds its own small documents and calls the script's functions without the dialog. I also checked the dialog from the Scripts panel on a document I built by hand, with the Caption and Body styles described above.</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Case</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child sets Font Style and Size</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Both listed, with the parent's Size</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Parent changed to the child's Space Before</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed as "same value"</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Reset Font Style only</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Font Style follows the parent; Size stays</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Reset the "same value" Space Before, then change the parent</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child follows</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Alignment, Rule Above, list type, hyphenation</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">All reset</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child has its own tab, parent has another</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed; after reset the child follows new parent tabs</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child removed the parent's tab</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed as 0 items against 1</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child has its own nested style, parent has another</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed; after reset the child follows</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child adds a GREP style to the parent's</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed; after reset the child follows</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child removed the parent's GREP style</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed as 0 items; after reset the child follows</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Style in a nested style group, name with a colon and quotes, another style with the same name outside the group</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The right style is read</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Character style</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed and reset the same way</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Font Family set in the child</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Shows Myriad Pro against Minion Pro; reset</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Undo after resetting two settings</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">One Undo brings both back</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">[Basic Paragraph], [No Paragraph Style], [None]</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Not listed</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Three levels: setting comes from the grandparent</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The grandparent's value is shown</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A style that sets nothing</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Empty list; temporary files removed</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Parent's tabs, nested and GREP styles after resetting the child</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Every item unchanged</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child has its own nested line styles</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed; after reset the child follows</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Child's GREP style differs from the parent's only by one space</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Not marked "same value"</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Bullet character set in the child</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed as "Style Options only"; not changed</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A setting with an unusual internal name (OpenType HV Kana)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Listed and reset</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Reset Font Family when the child also sets Font Style</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Font Style kept; a later change to the parent's family carries over</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Same, but the child's Font Style matched the parent</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Font Style is lost and reported</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Reset Font Style only</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Font Family stays as the child set it</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Copying a GREP list fails (forced in the test)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The child's own items are back; parent unchanged</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Copying fails and putting the items back fails too (forced)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Both failures reported; one Undo restores the list</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The IDML export fails (forced in the test)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Error returned; nothing changed; temporary files removed</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The check after a reset fails (forced in the test)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Reported as applied but not checked; earlier errors kept</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Undo after resetting a GREP list and a size</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">One Undo brings both back</td>
+</tr>
+</tbody>
+</table>
+<p>I did not test macOS, other InDesign versions, books, object, table or cell styles, numbering restart settings, or very large documents. I also did not check, in the dialog, whether typing the same value again into a setting that already matches the parent removes it. The script's reset does remove it.</p>
