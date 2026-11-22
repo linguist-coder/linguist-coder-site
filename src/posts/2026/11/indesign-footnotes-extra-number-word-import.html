@@ -1,0 +1,123 @@
+---
+title: "InDesign Footnotes: Fix the Extra \"1.\" After Word Import"
+date: 2026-11-23
+updated: 2026-11-23
+permalink: "/2026/11/indesign-footnotes-extra-number-word-import.html"
+tags: ["ExtendScript", "InDesign", "Word"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/4_UxLvl9R-I" target="_blank" rel="noopener">InDesign Footnotes from Word: Remove the Extra "1." Before Each Note</a></p>
+
+<p>You place a Word file with footnotes, and every footnote in InDesign starts with "1." The real footnote number follows it, so the notes read "1. 1", "1. 2", "1. 3".</p>
+<p>In my test files, the footnote paragraphs already had list numbering in Word. After import, InDesign displayed an extra "1." before each automatic footnote number.</p>
+<figure class="diagram native"><img src="/images/2026/11/indesign-footnotes-extra-number-word-import/footnotes-extra-number.png" alt="Footnotes placed from Word: each note starts with &quot;1.&quot; and then the footnote number" width="1723" height="465" loading="lazy"></figure>
+
+<h2>Check one footnote</h2>
+<p>Click in the text of a footnote. If the paragraph has list numbering, the Numbered List button is on in the Control panel (paragraph formatting controls) and in the Bullets and Numbering section of the Properties panel. The fixes below are for this case.</p>
+<p>If you can select the extra number with the cursor, it is text, not list numbering. Two things produced that in my tests: the Convert Bullets &amp; Numbers to Text import option, and custom footnote marks in Word (see "Other numbering problems" below).</p>
+<h2>Which fix to use</h2>
+<ul>
+<li>If you can place the manuscript again and none of the footnotes contains a numbered list you need to keep, remove the numbering in Word.</li>
+<li>In an existing layout, use Find/Change only when every numbered paragraph in the document, in the main text and in the notes, can lose its numbering.</li>
+<li>If the main text has numbered lists you need, use the script, after checking that no footnote contains a numbered list you want to keep.</li>
+</ul>
+<p>If some footnotes contain numbered lists you need to keep, remove the unwanted numbering from the affected paragraphs one at a time: click in the paragraph and turn off Numbered List in the Control panel. In my test the extra "1." disappeared and the footnote number stayed.</p>
+<h2>Fix it in Word and place the file again</h2>
+<p>Turning off numbering throughout the footnotes also removes numbered lists you meant to keep.</p>
+<p>Select all of the footnote text in Word, check that the selection covers only the footnotes, and turn off Numbering on the Home tab.</p>
+<p>When I placed the file again, the footnotes were numbered 1 to 5 with no "1." in front. This also worked when the numbering came from the Footnote Text style.</p>
+<h2>Fix it in InDesign with Find/Change</h2>
+<ol>
+<li>Open Edit &gt; Find/Change and go to the Text tab.</li>
+<li>Leave Find what and Change to empty. If Find Format or Change Format still holds settings from an earlier search, clear them with the Clear specified attributes button (the trash icon) next to each box.</li>
+<li>Set Search to Document and turn on Include Footnotes.</li>
+<li>Click Specify attributes to find next to Find Format. In Find Format Settings, choose Bullets and Numbering and set List Type to Numbers.</li>
+<li>Click Specify attributes to change next to Change Format. In Change Format Settings, choose Bullets and Numbering and set List Type to None.</li>
+<li>Click Change All.</li>
+</ol>
+<p>Include Footnotes adds footnote text to the search. It does not limit the search to footnotes. In my test this search also removed the numbering from two numbered steps in the main text.</p>
+<h2>Fix it in InDesign with a script</h2>
+<p>This script removes numbered-list formatting from every footnote paragraph in the open document. Numbered lists in the main text stay, and so do bulleted lists in footnotes.</p>
+<p>Save a copy of the document first. The script also removes numbered lists inside footnotes that you meant to keep. It works on the active document only, so for a book, open and run it on each chapter.</p>
+<pre><code>// Remove numbered-list formatting from every footnote paragraph in the active document.
+// Numbered lists in the main text and bulleted lists in footnotes are left as they are.
+// Numbered lists you meant to keep inside footnotes are removed too.
+// Run it from the Scripts panel with the document open. Undo it with one Edit &gt; Undo.
+#target indesign
+(function () {
+  if (app.documents.length === 0) {
+    alert(&quot;Open a document first.&quot;);
+    return;
+  }
+  var doc = app.activeDocument;
+  var count = 0;
+  app.doScript(function () {
+    var stories = doc.stories;
+    for (var i = 0; i &lt; stories.length; i++) {
+      var notes = stories[i].footnotes;
+      for (var j = 0; j &lt; notes.length; j++) {
+        var paras = notes[j].paragraphs;
+        for (var k = 0; k &lt; paras.length; k++) {
+          if (paras[k].bulletsAndNumberingListType === ListType.NUMBERED_LIST) {
+            paras[k].bulletsAndNumberingListType = ListType.NO_LIST;
+            count++;
+          }
+        }
+      }
+    }
+  }, ScriptLanguage.JAVASCRIPT, undefined, UndoModes.ENTIRE_SCRIPT, &quot;Remove footnote numbering&quot;);
+  alert(count + &quot; footnote paragraph(s) changed.&quot;);
+})();
+</code></pre>
+<p>Save it as a <code>.jsx</code> file in your Scripts Panel folder and double-click it in the Scripts panel.</p>
+<p>What it did in my tests:</p>
+<ul>
+<li>Five notes with the extra "1.": all five fixed, and two numbered steps in the main text kept their numbers. One Undo brought the extra "1." back.</li>
+<li>A note with two bulleted and two numbered paragraphs added on purpose: the bullets stayed, and the two numbered paragraphs lost their numbers.</li>
+<li>A file with no numbered footnotes: it reported 0.</li>
+</ul>
+<figure class="diagram native"><img src="/images/2026/11/indesign-footnotes-extra-number-word-import/footnotes-fixed.png" alt="The same footnotes after the fix: numbered 1 to 5 with nothing in front" width="1723" height="465" loading="lazy"></figure>
+
+<h2>What the import options change</h2>
+<ul>
+<li><strong>Remove Styles and Formatting from Text and Tables</strong> removed the extra numbering in my tests, with Preserve Local Overrides unchecked. It also removes other Word formatting, so check what you need to keep first. My <a href="https://www.linguist-coder.com/2026/10/word-fonts-survive-remove-styles.html">earlier test</a> covers what survives when Preserve Local Overrides is checked.</li>
+<li><strong>Convert Bullets &amp; Numbers to Text</strong> kept the unwanted numbers as typed text, "1." to "5.", at the start of each note.</li>
+</ul>
+<h2>What I tested</h2>
+<p>I made Word files with five footnotes each and placed them into InDesign 2026 on Windows with styles kept and Convert Bullets &amp; Numbers to Text turned off.</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Word file</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Footnotes in Word</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Footnotes in InDesign</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Normal footnotes</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">1 to 5</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">1 to 5</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Footnote paragraphs set to a numbered list</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">List numbers 1. to 5. in front of the notes</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">"1." in front of every note, then the footnote number</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">List numbering in the Footnote Text style</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Same as above</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Same as above</td>
+</tr>
+</tbody>
+</table>
+<p>Both files with list numbering produced the extra "1." Word displayed list numbers 1 to 5 across the footnotes. InDesign imported the list formatting, but each footnote displayed "1."</p>
+<p>I did not test macOS, older InDesign versions, footnotes in tables, or documents with hundreds of notes.</p>
+<h2>Other numbering problems</h2>
+<p>These came up in the same tests but need different fixes.</p>
+<ul>
+<li><strong>Each number appears twice, as "11", "22" in the main text.</strong> Numeric custom marks in Word can produce this. In a test file with custom marks 1 to 5, InDesign added its own footnote numbers and kept the custom digits as text after each marker. Check the Word file before you remove anything. A search for digits after a footnote marker can also catch real text, such as a note that starts with a year.</li>
+<li><strong>Numbers start at 1 although the Word file started at 7.</strong> In my test the start number did not come across. You can set it in Type &gt; Document Footnote Options, in the Start at box.</li>
+</ul>
+<h2>Before you send the file</h2>
+<p>Export a PDF and look at the corrected notes and their references in the main text.</p>

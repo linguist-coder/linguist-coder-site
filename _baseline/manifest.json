@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/11/indesign-footnotes-extra-number-word-import.html",
+  "title": "InDesign Footnotes: Fix the Extra \"1.\" After Word Import",
+  "published": "2026-11-23",
+  "updated": "2026-11-23",
+  "tags": [
+   "ExtendScript",
+   "InDesign",
+   "Word"
+  ],
+  "raw_sha256": "3b983c5e4adfdca988d5bd9d2ac8ed4e7b8406c9a506df4dcb450829a691131f",
+  "rewritten_sha256": "3b983c5e4adfdca988d5bd9d2ac8ed4e7b8406c9a506df4dcb450829a691131f",
+  "raw_len": 9403,
+  "images": {},
+  "file": "src/posts/2026/11/indesign-footnotes-extra-number-word-import.html"
+ },
+ {
   "path": "/2026/11/indesign-grep-style-russian-quotes-polish.html",
   "title": "InDesign GREP Styles for Russian Quotes: The Limits with Polish",
   "published": "2026-11-22",
