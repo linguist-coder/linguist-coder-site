@@ -1,5 +1,20 @@
 [
  {
+  "path": "/2026/11/indesign-grep-style-russian-quotes-polish.html",
+  "title": "InDesign GREP Styles for Russian Quotes: The Limits with Polish",
+  "published": "2026-11-22",
+  "updated": "2026-11-22",
+  "tags": [
+   "InDesign",
+   "translation"
+  ],
+  "raw_sha256": "4c7b0cf58338f6241eeda7a8838ce6376ca7f36a05734681ed0cc02bab0cec7c",
+  "rewritten_sha256": "4c7b0cf58338f6241eeda7a8838ce6376ca7f36a05734681ed0cc02bab0cec7c",
+  "raw_len": 9680,
+  "images": {},
+  "file": "src/posts/2026/11/indesign-grep-style-russian-quotes-polish.html"
+ },
+ {
   "path": "/2026/11/reset-one-attribute-indesign-paragraph-style.html",
   "title": "Reset One Attribute of an InDesign Paragraph Style to Its Based On Style",
   "published": "2026-11-22",

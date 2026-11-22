@@ -1,0 +1,106 @@
+---
+title: "InDesign GREP Styles for Russian Quotes: The Limits with Polish"
+date: 2026-11-22
+updated: 2026-11-22
+permalink: "/2026/11/indesign-grep-style-russian-quotes-polish.html"
+tags: ["InDesign", "translation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/v4MYqm-iS_Y" target="_blank" rel="noopener">InDesign GREP Style: Set the Language of Russian Quotes Automatically</a></p>
+
+<p>An English book may contain hundreds of Russian and Polish quotes. Each one should carry its own language, but applying a character style to each passage by hand takes a long time.</p>
+<p>For Russian, a GREP style in the body paragraph style can do it automatically, including quotes added later. For Polish, a GREP style catches only some of the words. This article shows how many in my test and what to do about the rest.</p>
+<h2>What the language setting changes</h2>
+<p>InDesign uses the language of each character to pick the hyphenation and spelling dictionaries, and the shape of typographer's quotes. I compared an English paragraph with and without a GREP style that sets Russian.</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"></th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">English only</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">With the GREP style</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Hyphenation in a 90 pt column</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The Russian words were not hyphenated. They did not fit, and the rest of the text went overset.</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">досто / примечатель / ность, гостепри / имство</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Dynamic Spelling</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Both Russian test words were underlined.</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Only the misspelled one was underlined.</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Typing <code>"</code> between <code>Война</code> and <code>и</code>, with Typographer's Quotes on</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">“</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">«</td>
+</tr>
+</tbody>
+</table>
+<p>The slashes mark where the lines ended. With the Russian GREP style already applied, adding the Polish one changed the break in nieprzemakalności from nieprzemakalnoś / ci to nieprzemakalno / ści.</p>
+<p>I did not test typing a quote before the first Cyrillic letter, which is where an opening quote usually goes.</p>
+<p>Without either language GREP style, the exported tagged PDF contained only <code>en-US</code>. With both the Russian and the Polish GREP styles applied, it contained <code>en-US</code>, <code>ru</code>, and <code>pl</code>. Screen readers can use language information to choose pronunciation. I did not check which passage each entry belonged to, and I did not test a screen reader.</p>
+<figure class="diagram native"><img src="/images/2026/11/indesign-grep-style-russian-quotes-polish/spelling.png" alt="Dynamic Spelling in InDesign: Russian words underlined in an English paragraph, only the misspelled word underlined with a Russian GREP style, and Polish words without special letters still underlined" width="1556" height="222" loading="lazy"></figure>
+
+<h2>Russian: one GREP style</h2>
+<p>Cyrillic letters have their own Unicode range, so a GREP expression can find them without touching the English around them. If all the Cyrillic text in your book is Russian, this sets it to Russian automatically.</p>
+<ol>
+<li>Create a character style, for example <code>Lang RU</code>. In Advanced Character Formats, set Language to Russian. Check that the style sets nothing else, including settings inherited from a Based On style.</li>
+<li>Open the body text paragraph style, go to GREP Style, and click New GREP Style.</li>
+<li>Set Apply Style to <code>Lang RU</code>, and set To Text to:</li>
+</ol>
+<pre><code>[\x{0400}-\x{04FF}]+(?:[ \-]+[\x{0400}-\x{04FF}]+)*
+</code></pre>
+<ol>
+<li>Click OK. Add the same GREP style to every paragraph style that can contain Russian, such as captions, notes, or block quotes.</li>
+</ol>
+<figure class="diagram native"><img src="/images/2026/11/indesign-grep-style-russian-quotes-polish/grep-style-dialog.png" alt="Paragraph Style Options, GREP Style section: Apply Style set to Lang RU and To Text set to the Cyrillic expression" width="1130" height="630" loading="lazy"></figure>
+
+<p>The expression matches a run of Cyrillic letters, and keeps going across spaces and hyphens when the next word is also Cyrillic. In my test text it matched:</p>
+<ul>
+<li><code>Война и мир</code> as one run</li>
+<li><code>ру-ру</code> as one run</li>
+<li><code>Он сказал</code> and <code>нет</code> separately, because an em dash stood between them</li>
+<li>only <code>ов</code> in <code>Doctorов</code></li>
+</ul>
+<p>Commas, dashes, digits, and guillemets stay outside the match. Hyphenation and Dynamic Spelling still worked for the Russian words I tested. The combining acute accent U+0301, used as a stress mark, falls outside this range, so the expression can split a word that contains it into separate matches. I did not test text with combining stress marks.</p>
+<p>A GREP style works on the text as it is now and on text you add later. A Find/Change that applies <code>Lang RU</code> once does the same job for the current text, but a quote added next week will stay English.</p>
+<h2>Polish: letters are not enough</h2>
+<p>Polish uses the Latin alphabet plus nine more letters: ą ć ę ł ń ó ś ź ż. They help find some Polish words, but they do not identify the language. <code>ó</code> is also used in other languages, and an English sentence that mentions Kraków contains <code>ó</code> too. A second GREP style can catch words that contain one of these letters:</p>
+<pre><code>\w*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]\w*
+</code></pre>
+<p>Set it to apply a <code>Lang PL</code> character style. In my samples, most Polish words had none of these letters. I counted the words by script:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Sample</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Words containing one of the nine letters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Pan Tadeusz, first 10 lines</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">25 of 70 (36%)</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Eight short phrases (Na zdrowie, Dzień dobry, To jest dobre ...)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">3 of 17 (18%)</td>
+</tr>
+</tbody>
+</table>
+<p>In the screenshot above, <code>piękność</code> is no longer underlined, but <code>dobre</code> and <code>zdrowie</code> are, because InDesign checks them against the English dictionary.</p>
+<p>How you handle the remaining Polish text depends on the manuscript.</p>
+<ul>
+<li><strong>A whole paragraph in Polish.</strong> Give block quotes their own paragraph style with Language set to Polish. No GREP style is needed.</li>
+<li><strong>Polish marked in the Word file.</strong> In an <a href="https://www.linguist-coder.com/2026/10/word-fonts-survive-remove-styles.html">earlier test</a> with Word 2007 and InDesign 21.5.1, languages set directly on text came in when I placed the file with Remove Styles and Formatting and Preserve Local Overrides checked. After I applied an InDesign paragraph style, a language on part of a paragraph stayed, but a language covering the whole paragraph was removed. That test used Turkish, Greek, and French. Before you place the whole manuscript, place a short Polish sample with those import options, apply your paragraph style, and check the language.</li>
+<li><strong>Polish not marked.</strong> Check Spelling can show some of the Polish words that are still English, but it misses any word the English dictionary accepts. When you find a Polish passage, apply <code>Lang PL</code> to the whole passage, not only the flagged word. With hundreds of unmarked quotes this is the same manual work you wanted to avoid, so ask for the language to be set in the source file, or for a consistent marker around each Polish passage.</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li>In my test, a language GREP style and an italic GREP style applied to the same text produced Russian italic text.</li>
+<li>Quote marks are a separate decision. The Russian GREP style changed a quote typed inside the Russian text, but whether an English book uses « » for Russian quotes is a question for its editorial style. Check the quote marks after the text is in.</li>
+<li>If the quote marks for Russian or Polish look wrong, check the Dictionary preferences. Mine were <code>« »</code> for Russian and <code>„ ”</code> for Polish.</li>
+</ul>
+<h2>What I tested</h2>
+<p>InDesign 2026 (21.6) on Windows. Test documents created by script, with Arial. Hyphenation and PDF language entries were read from the document and the exported PDF. Dynamic Spelling and typed quotes were checked on screen. The Polish samples are the first ten lines of Pan Tadeusz (1834) and eight common phrases.</p>
