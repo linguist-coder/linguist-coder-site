@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/11/missing-or-extra-text-idml-translation.html",
+  "title": "Missing or Extra Text When You Import IDML for Translation",
+  "published": "2026-11-25",
+  "updated": "2026-11-25",
+  "tags": [
+   "IDML",
+   "InDesign",
+   "translation"
+  ],
+  "raw_sha256": "617de6fcee699acd625981ccb085ec425aee232bc374d177a6957f04b67512f5",
+  "rewritten_sha256": "617de6fcee699acd625981ccb085ec425aee232bc374d177a6957f04b67512f5",
+  "raw_len": 30037,
+  "images": {},
+  "file": "src/posts/2026/11/missing-or-extra-text-idml-translation.html"
+ },
+ {
   "path": "/2026/11/indesign-footnotes-extra-number-word-import.html",
   "title": "InDesign Footnotes: Fix the Extra \"1.\" After Word Import",
   "published": "2026-11-23",
@@ -105,7 +121,7 @@
    "translation"
   ],
   "raw_sha256": "596d7cddb3b1b3fc42dc39ab3bcbee80974c1a77fefe42fbfcbd75c88034f76e",
-  "rewritten_sha256": "596d7cddb3b1b3fc42dc39ab3bcbee80974c1a77fefe42fbfcbd75c88034f76e",
+  "rewritten_sha256": "8f95e32c31afb65c078211335ac4327be9d9afac2a8bef5cd27403ae621e8e85",
   "raw_len": 12410,
   "images": {},
   "file": "src/posts/2026/11/what-to-check-after-translating-idml.html"

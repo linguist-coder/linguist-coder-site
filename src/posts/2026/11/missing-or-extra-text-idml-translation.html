@@ -1,0 +1,407 @@
+---
+title: "Missing or Extra Text When You Import IDML for Translation"
+date: 2026-11-25
+updated: 2026-11-25
+permalink: "/2026/11/missing-or-extra-text-idml-translation.html"
+tags: ["IDML", "InDesign", "translation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/n5rPnKggO0A" target="_blank" rel="noopener">IDML for Translation: Check for Missing or Extra Text</a></p>
+
+<p>A translator opens an IDML file in a CAT tool and a page of text is not there. Or the translation agency asks about text in another language, and the designer cannot find it in InDesign.</p>
+<p>On the <a href="https://community.rws.com/product-groups/trados-portfolio/trados-studio/f/studio/9663/missing-text-in-idml-source-file" target="_blank" rel="noopener">RWS Community</a>, a translator reported missing pages in Trados Studio 2014. The replies suggest two things to check, tracked changes and locked layers, and the thread leaves the cause open. On the <a href="https://community.adobe.com/t5/indesign-discussions/text-not-present-in-indesign-or-idml-but-present-when-exported-as-xml/td-p/10565050" target="_blank" rel="noopener">Adobe forum</a>, a designer found the extra text in an XML export. It was left over in the document's XML structure.</p>
+<p>I used small InDesign files to see what Okapi Tikal and Redokun would extract. The checker below runs on the IDML alone, so the translator can use it too.</p>
+<h2>Run the check first</h2>
+<p>The script is Python 3.8 or later and uses only the standard library. It reads the files and changes nothing. Save the listing below as <code>idml_precheck.py</code> and run it on the IDML you sent or received:</p>
+<pre><code>python idml_precheck.py brochure.idml
+</code></pre>
+<p><strong>If you are the translator</strong> and an entry matches the missing or unexpected passage, send the designer that entry. Ask for a fresh IDML and a PDF of the version to translate. If the script prints <code>nothing found</code> and a passage is still missing, compare the PDF with the import in your CAT tool and tell the designer which page and passage are affected.</p>
+<p><strong>If you are the designer</strong>, run it before the file goes out. Not every entry is a mistake. Hidden conditions and locked layers are often there on purpose, and text on a path is listed only because a tool may skip it. The list tells you what to ask the document owner.</p>
+<p>This is the output for four of my test files:</p>
+<pre><code>T1_tracked.idml: 3 item(s)
+  [tracked change] Stories/Story_ue1.xml: DeletedText by Unknown User Name
+      &quot;CHARLIE will be deleted.&quot;
+  [tracked change] Stories/Story_ue1.xml: InsertedText by Unknown User Name
+      (spaces or line breaks only)
+  [tracked change] Stories/Story_ue1.xml: InsertedText by Unknown User Name
+      &quot;BRAVO was inserted.&quot;
+R01_hidden_layer.idml: 1 item(s)
+  [layer] Stories/Story_ufd.xml: layer 'Hidden notes' is hidden
+      &quot;NOVEMBER plain frame on a hidden layer.&quot;
+T3_xml_leftover.idml: 1 item(s)
+  [unplaced XML text] XML/BackingStory.xml: Root &gt; Note (id di2i3)
+      &quot;HOTEL tagged text in a deleted frame.&quot;
+T4_hidden_condition.idml: 1 item(s)
+  [hidden text] Stories/Story_ue1.xml: conditions in this block: Internal
+      &quot;INDIA hidden condition text.&quot;
+</code></pre>
+<h2>1. Tracked changes that were never accepted</h2>
+<p>Turning Track Changes off does not accept the changes. In the IDML file they stay as <code>&lt;Change&gt;</code> elements inside the story, and a deleted passage is still there in full:</p>
+<pre><code>&lt;Content&gt;ALPHA baseline text for T1. &lt;/Content&gt;
+&lt;Change ChangeType=&quot;DeletedText&quot; UserName=&quot;$ID/Unknown User Name&quot;&gt;
+  ...
+  &lt;Content&gt;CHARLIE will be deleted.&lt;/Content&gt;
+</code></pre>
+<ul>
+<li><strong>Okapi Tikal</strong> extracted the insertions and left out the deletions, as if they had been accepted. It gave no warning.</li>
+<li><strong>Redokun</strong> refused the file and asked for the changes to be accepted in InDesign first.</li>
+</ul>
+<p>One answer in the RWS thread says a change inside another change did not show up in Studio. I tried three edits inside a tracked insertion in InDesign 21.6. When the same user deleted part of their own insertion, one insertion remained. When a second user edited it, InDesign wrote separate changes side by side. None of these tests produced a nested change, and I could not test Trados.</p>
+<p>Work on a copy of the InDesign document. Review the changes in the Story Editor or with <strong>Window &gt; Editorial &gt; Track Changes</strong>, and ask the document owner about any that are still open. Reject the edits the owner wants to reverse. Use <strong>Type &gt; Track Changes &gt; Accept All Changes &gt; In This Document</strong> only after the owner has approved every remaining change. Then export a fresh IDML and check it against the approved text.</p>
+<p>The script counts records in the file. Moving a passage with Track Changes on produced two of them, <code>DeletedText</code> and <code>MovedText</code>, with the same text.</p>
+<h2>2. Layers, locked or hidden objects, and text on a path</h2>
+<p>Here the two tools differ:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;"></th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">File</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Okapi Tikal (default settings)</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Redokun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">A frame on a hidden layer</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">R01</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Not extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Offered</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">A frame anchored in text on a hidden layer</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">R03</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Offered</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Text on a path, hidden layer</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">R04</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Not extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Not offered</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Text on a path, normal layer</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">R07</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Not offered</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">A frame hidden with <strong>Object &gt; Hide</strong></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">R17</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Not extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Not offered</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">A group hidden with <strong>Object &gt; Hide</strong></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">R22</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Offered</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">A frame locked with <strong>Object &gt; Lock</strong></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">R17</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Not offered</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">A frame on a locked layer</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal; white-space: nowrap;">T2</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Extracted</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: break-word; word-break: normal;">Offered</td>
+</tr>
+</tbody>
+</table>
+<p>A locked frame and visible text on a path can be read on the page, so they are easy to assume safe. The RWS reply about locked layers is from the Studio 2014 era, and I could not test Studio.</p>
+<p>If the missing text belongs in the translation, check the import settings first. <a href="https://okapiframework.org/wiki/index.php/IDML_Filter" target="_blank" rel="noopener">Okapi's IDML filter</a> has an option called "Extract hidden layers". If there is no such setting, ask the designer to unlock or show the object, or move it to a visible layer, in the copy that goes out. For text on a path, ask how the passage should reach the translator. Import the new file and compare it with the PDF.</p>
+<p>The script lists all eight cases. A grouped frame, an anchored frame and text on a path take the layer and the state of the group, the host text or the line. A frame on a parent page is listed even if no page uses that parent. <code>[path text]</code> lists every story that has a text path in the layout, hidden or not.</p>
+<p>The words it prints come from the whole story. If a story runs through several frames, <code>one of the story's containers</code> means that at least one frame or path is on that layer, locked or hidden. The words may be in another one. For a frame anchored in such a story, the script may be unable to tell which frame holds it, and it prints <code>not certain</code>.</p>
+<h2>3. Tagged text that is not on any page</h2>
+<p>This is the cause in the Adobe thread. If you tag a text frame for XML and then delete the frame, the text stays in the document's XML structure. In the IDML file it is in <code>XML/BackingStory.xml</code>:</p>
+<pre><code>&lt;XMLElement Self=&quot;di2i3&quot; MarkupTag=&quot;XMLTag/Note&quot;&gt;
+  &lt;Content&gt;HOTEL tagged text in a deleted frame.&lt;/Content&gt;
+&lt;/XMLElement&gt;
+</code></pre>
+<p>Neither tool extracted the leftover text in T3 or T8. The file still carries it to whoever receives the IDML, and that can be an old version of a text or an internal note.</p>
+<p>A frame anchored in the deleted one is different. In R19 its text came out of Okapi Tikal as a normal segment, and Redokun did not offer it. The script lists it as <code>frame anchored in Root &gt; Note (id di2i3)</code>.</p>
+<p>Tagged frames that were still on the page gave no entry in my tests. <code>BackingStory.xml</code> held a reference, and the text was in the story.</p>
+<p>An entry here can also be something the owner needs, such as XML that was imported and not placed yet. Work on a copy of the document. Open <strong>View &gt; Structure &gt; Show Structure</strong> and match the words and the tags in the report to one element. The id is the element's <code>Self</code> value in the IDML file. It tells you when two entries with the same words are separate elements. If two entries look the same, or the report names only <code>Root</code>, stop and ask the owner.</p>
+<p>Check every branch for placed content before deleting anything. If the element, or any element under it, is linked to text or an object that has to stay, stop and ask the owner to take out only the unwanted text. The script prints <code>(has linked content inside)</code> as a clue. It can also appear when nothing in the branch is on a page, as in R32. In the Structure panel test, deleting a branch with a linked child emptied the frame on the page. InDesign did warn first: "Deleting this element will delete the element's content from the layout." The dialog has a "Don't show again" box, so do not count on seeing it. No dialog appeared when I deleted the leftover that had nothing linked inside.</p>
+<p>Delete the element only when the owner confirms that everything in it can go. Then export again, run the script again, check the remaining tags in the Structure panel, and compare the text with the PDF.</p>
+<p>Removing the tag is not enough. When I untagged every element, the leftover text moved into Root and the script still found it. When I deleted only the unplaced element, by script and by hand in the Structure panel, its entry was gone and the tagged text on the page kept its text and tag.</p>
+<h2>4. Conditional text that is hidden</h2>
+<p>When every condition on a passage is hidden, the passage is not on the page. In the IDML file it is inside <code>&lt;HiddenText&gt;</code>.</p>
+<ul>
+<li><strong>Okapi Tikal</strong> kept the hidden passage as a code inside the segment, with no text to edit.</li>
+<li><strong>Redokun</strong> offered it for translation, so a translator sees text that is not on any page.</li>
+</ul>
+<p>In R12, I hid the anchor marker with a condition. Both tools offered the anchored frame's text for translation. The script lists it under <code>[hidden text]</code>.</p>
+<p>The script shows what is hidden in this export. If a passage has two conditions and one of them is visible, it stays on the page and is not listed. Another condition set can hide other passages. An entry names every condition it finds in the hidden block, so some of them may apply to only part of it. A passage that is hidden and also has a tracked change appears under both headings, and a tracked deletion inside it is shown as <code>[deleted: ...]</code>.</p>
+<p>Check the list in <strong>Window &gt; Type &amp; Tables &gt; Conditional Text</strong>, where a hidden condition has no eye icon. Ask the owner which versions need translation. Remove old text from the copy you send once the owner confirms it can go.</p>
+<h2>What the script does not look at</h2>
+<p>It reports the markup in the file, so it cannot see an edit that InDesign did not record. In one test I edited a table cell and a footnote by script with Track Changes on. The cell edit was recorded and the footnote edit was not. Editorial notes are left out of the report, with any condition used inside them. Pasteboard text is covered in <a href="https://www.linguist-coder.com/2026/11/what-to-check-after-translating-idml.html">What to Check After Translating IDML</a>.</p>
+<p>The exit code is 0 when nothing is found, 1 when something is found, and 2 when a file cannot be read, so it can run in a batch.</p>
+<details>
+<summary>Show the full script</summary>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;idml_precheck.py - list text in an IDML that a translation tool may drop or show by mistake.
+
+Reads the IDML directly (it is a zip of XML files) and changes nothing.
+InDesign is not needed. Python 3.8+ standard library only.
+
+Reports:
+  [tracked change]     changes in the text that were never accepted or rejected
+  [layer]              stories with a frame or path on a locked or hidden layer
+  [object]             stories in a frame, path or group locked or hidden in the Object menu
+  [path text]          stories with a text path in the layout (some tools skip them)
+  [unplaced XML text]  tagged text in the XML structure that is not on any page
+  [hidden text]        conditional text that is hidden in this export
+
+The quoted words are the start of the story or block, also when only a part of it is affected.
+
+Usage:
+  python idml_precheck.py file.idml [more.idml ...]
+
+Exit code: 0 = nothing found, 1 = something found, 2 = file could not be read.
+&quot;&quot;&quot;
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+from urllib.parse import unquote
+
+BOM = chr(0xFEFF)
+SEP = chr(31)  # marks cell and footnote edges; XML text can never contain it
+
+
+def local(tag):
+    return tag.rsplit(&quot;}&quot;, 1)[-1]
+
+
+def name_of(ref):
+    &quot;&quot;&quot;'Condition/Internal%20review' -&gt; 'Internal review'&quot;&quot;&quot;
+    return unquote(ref.split(&quot;/&quot;, 1)[-1])
+
+
+def nodes(el):
+    &quot;&quot;&quot;el and everything under it, without editorial notes.&quot;&quot;&quot;
+    yield el
+    for child in el:
+        if local(child.tag) != &quot;Note&quot;:
+            yield from nodes(child)
+
+
+def text_of(el, skip=(&quot;Note&quot;,)):
+    &quot;&quot;&quot;Text under el. Editorial notes are left out, tracked deletions are marked.&quot;&quot;&quot;
+    parts = []
+    for child in el:
+        name = local(child.tag)
+        if name in skip:
+            continue
+        if name == &quot;Content&quot;:
+            parts.append(child.text or &quot;&quot;)
+        elif name == &quot;Br&quot;:
+            parts.append(&quot; &quot;)
+        elif name in (&quot;Cell&quot;, &quot;Footnote&quot;, &quot;Endnote&quot;):
+            parts.append(SEP + text_of(child, skip) + SEP)
+        elif name == &quot;Change&quot; and child.get(&quot;ChangeType&quot;) == &quot;DeletedText&quot;:
+            parts.append(&quot;[deleted: &quot; + text_of(child, skip) + &quot;]&quot;)
+        else:
+            parts.append(text_of(child, skip))
+    return &quot;&quot;.join(parts).replace(BOM, &quot;&quot;)
+
+
+def is_blank(raw):
+    return not raw.replace(SEP, &quot;&quot;).strip()
+
+
+def excerpt(raw, n=70):
+    pieces = [&quot; &quot;.join(p.split()) for p in raw.split(SEP)]
+    s = &quot; | &quot;.join(p for p in pieces if p)
+    if s:
+        return '&quot;' + (s if len(s) &lt;= n else s[: n - 3] + &quot;...&quot;) + '&quot;'
+    return &quot;(spaces or line breaks only)&quot; if raw else &quot;(no plain text in this item)&quot;
+
+
+def read_parts(path):
+    &quot;&quot;&quot;The parts that designmap.xml lists. A listed part that is missing raises KeyError.&quot;&quot;&quot;
+    parts = {&quot;Story&quot;: [], &quot;Spread&quot;: [], &quot;MasterSpread&quot;: [], &quot;BackingStory&quot;: []}
+    with zipfile.ZipFile(path) as z:
+        design = ET.fromstring(z.read(&quot;designmap.xml&quot;))
+        for el in design.iter():
+            if el.get(&quot;src&quot;) and local(el.tag) in parts:
+                parts[local(el.tag)].append((el.get(&quot;src&quot;), ET.fromstring(z.read(el.get(&quot;src&quot;)))))
+    return design, parts
+
+
+def check(path):
+    findings = []
+    design, parts = read_parts(path)
+    layers = {el.get(&quot;Self&quot;): el for el in design.iter() if local(el.tag) == &quot;Layer&quot;}
+
+    stories = {}
+    for n, root in parts[&quot;Story&quot;]:
+        # the file root is &lt;idPkg:Story&gt;, the story is the plain &lt;Story&gt; inside it
+        found = [el for el in root.iter() if el.tag == &quot;Story&quot;]
+        if not found:
+            raise KeyError(&quot;no Story element in &quot; + n)
+        for el in found:
+            stories[el.get(&quot;Self&quot;)] = (n, el)
+
+    def anchored(el, seen):
+        &quot;&quot;&quot;(story id, what holds it) for the frames and paths under el, each story once.&quot;&quot;&quot;
+        for d in nodes(el):
+            sid = d.get(&quot;ParentStory&quot;)
+            if local(d.tag) in (&quot;TextFrame&quot;, &quot;TextPath&quot;) and sid in stories and sid not in seen:
+                seen.add(sid)
+                yield sid, &quot;text on a path&quot; if local(d.tag) == &quot;TextPath&quot; else &quot;frame&quot;
+                yield from anchored(stories[sid][1], seen)
+
+    # 1. Tracked changes
+    for n, st in stories.values():
+        for ch in nodes(st):
+            if local(ch.tag) == &quot;Change&quot;:
+                user = ch.get(&quot;UserName&quot;, &quot;&quot;).replace(&quot;$ID/&quot;, &quot;&quot;)
+                findings.append((&quot;tracked change&quot;, f&quot;{n}: {ch.get('ChangeType')} by {user}&quot;, text_of(ch)))
+
+    # 2. Layers, locked or hidden objects, and text on a path. A frame or path takes its layer from
+    #    itself, from the group or line around it, or, when it is anchored, from the story that holds it.
+    containers = {}  # story id -&gt; [(layer id, host story id, on a parent page, object states)]
+    on_path = set()
+
+    def walk(el, layer, host, parent_page, states=frozenset()):
+        layer = el.get(&quot;ItemLayer&quot;) or layer
+        if el.get(&quot;Visible&quot;) == &quot;false&quot;:
+            states = states | {&quot;hidden&quot;}
+        if el.get(&quot;Locked&quot;) == &quot;true&quot;:
+            states = states | {&quot;locked&quot;}
+        if el.get(&quot;ParentStory&quot;) and local(el.tag) in (&quot;TextFrame&quot;, &quot;TextPath&quot;):
+            containers.setdefault(el.get(&quot;ParentStory&quot;), []).append((layer, host, parent_page, states))
+            if local(el.tag) == &quot;TextPath&quot;:
+                on_path.add(el.get(&quot;ParentStory&quot;))
+        for child in el:
+            walk(child, layer, host, parent_page, states)
+
+    for _, root in parts[&quot;Spread&quot;]:
+        walk(root, None, None, False)
+    for _, root in parts[&quot;MasterSpread&quot;]:
+        walk(root, None, None, True)
+    for sid, (_, st) in stories.items():
+        walk(st, None, sid, False)
+
+    def places(sid, seen=()):
+        &quot;&quot;&quot;({(layer, on a parent page, object states)}, sure). Not sure = anchored in a host that is
+        in different places, and the IDML does not say which of them holds the anchor.&quot;&quot;&quot;
+        found, sure = set(), True
+        for layer, host, parent_page, states in containers.get(sid, []):
+            if layer:
+                found.add((layer, parent_page, states))
+            elif host and host not in seen:
+                up, up_sure = places(host, seen + (sid,))
+                sure = sure and up_sure and len(up) &lt; 2
+                found |= {(a, b, c | states) for a, b, c in up}
+        return found, sure
+
+    for sid, (n, st) in stories.items():
+        text = text_of(st)
+        if is_blank(text):
+            continue
+        where, sure = places(sid)
+        mixed = &quot; (one of the story's containers)&quot; if sure else &quot; (not certain: the host story is in several frames)&quot;
+        for state in (&quot;locked&quot;, &quot;hidden&quot;):
+            hits = [state in states for _, _, states in where]
+            if any(hits):
+                part = &quot;&quot; if all(hits) else mixed
+                findings.append((&quot;object&quot;, f&quot;{n}: frame, path or group is {state}{part}&quot;, text))
+        for layer, parent_page in sorted({(a, b) for a, b, _ in where}):
+            ly = layers.get(layer)
+            if ly is None:
+                continue
+            flags = [w for w, on in ((&quot;locked&quot;, ly.get(&quot;Locked&quot;) == &quot;true&quot;),
+                                     (&quot;hidden&quot;, ly.get(&quot;Visible&quot;) == &quot;false&quot;)) if on]
+            if flags:
+                note = &quot; (parent page)&quot; if parent_page else &quot;&quot;
+                if len({a for a, _, _ in where}) &gt; 1:
+                    note += mixed
+                findings.append((&quot;layer&quot;, f&quot;{n}: layer '{ly.get('Name')}' is {' and '.join(flags)}{note}&quot;, text))
+        if sid in on_path and where:
+            findings.append((&quot;path text&quot;, f&quot;{n}: story has a text path&quot;, text))
+
+    # 3. Tagged text that is not on any page. The text of placed elements is in Stories/*.xml.
+    #    A frame anchored in unplaced text keeps its own story, so that story is followed too.
+    listed = set()
+
+    def unplaced(el, trail, owner, n):
+        if local(el.tag) == &quot;XMLElement&quot;:
+            trail = trail + [name_of(el.get(&quot;MarkupTag&quot;, &quot;&quot;))]
+            linked = any(d is not el and d.get(&quot;XMLContent&quot;) for d in el.iter())
+            owner = f&quot;{' &gt; '.join(trail)} (id {el.get('Self')})&quot; + (&quot; (has linked content inside)&quot; if linked else &quot;&quot;)
+            own = text_of(el, skip=(&quot;Note&quot;, &quot;XMLElement&quot;))
+            if not is_blank(own):
+                findings.append((&quot;unplaced XML text&quot;, f&quot;{n}: {owner}&quot;, own))
+        # the frames and paths right under this element belong to it; nested ones come with them
+        if local(el.tag) in (&quot;TextFrame&quot;, &quot;TextPath&quot;):
+            for sid, what in anchored(el, set()):
+                sn, st = stories[sid]
+                if sid not in listed and not places(sid)[0] and not is_blank(text_of(st)):
+                    listed.add(sid)
+                    findings.append((&quot;unplaced XML text&quot;, f&quot;{sn}: {what} anchored in {owner}&quot;, text_of(st)))
+        for child in el:
+            unplaced(child, trail, owner, n)
+
+    for n, root in parts[&quot;BackingStory&quot;]:
+        unplaced(root, [], &quot;?&quot;, n)
+
+    # 4. Conditional text that is hidden in this export, and the text of frames anchored in it
+    def hidden(el, host, n):
+        for child in el:
+            if local(child.tag) == &quot;Note&quot;:
+                continue
+            if local(child.tag) != &quot;HiddenText&quot;:
+                hidden(child, host, n)
+                continue
+            refs = {c for r in nodes(child) for c in (r.get(&quot;AppliedConditions&quot;) or &quot;&quot;).split()}
+            names = &quot;conditions in this block: &quot; + (&quot;, &quot;.join(sorted(name_of(c) for c in refs)) or &quot;?&quot;)
+            inside = list(anchored(child, {host}))
+            if text_of(child) or not inside:
+                findings.append((&quot;hidden text&quot;, f&quot;{n}: {names}&quot;, text_of(child)))
+            for sid, what in inside:
+                sn, st = stories[sid]
+                findings.append((&quot;hidden text&quot;, f&quot;{sn}: {what} anchored in hidden text, {names}&quot;, text_of(st)))
+
+    for sid, (n, st) in stories.items():
+        hidden(st, sid, n)
+    return findings
+
+
+def main(argv):
+    # Sent to a file, the report may meet characters the system encoding does not have.
+    sys.stdout.reconfigure(errors=&quot;backslashreplace&quot;)
+    if len(argv) &lt; 2:
+        print(__doc__)
+        return 2
+    status = 0
+    for path in argv[1:]:
+        try:
+            findings = check(path)
+        except (OSError, zipfile.BadZipFile, KeyError, ET.ParseError, RecursionError) as e:
+            print(f&quot;{path}: cannot read ({e})&quot;)
+            status = 2
+            continue
+        if not findings:
+            print(f&quot;{path}: nothing found&quot;)
+            continue
+        status = max(status, 1)
+        print(f&quot;{path}: {len(findings)} item(s)&quot;)
+        for kind, where, text in findings:
+            print(f&quot;  [{kind}] {where}&quot;)
+            print(f&quot;      {excerpt(text)}&quot;)
+    return status
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main(sys.argv))
+</code></pre>
+</details>
+<p>The same script is on GitHub: <a href="https://github.com/linguist-coder/idml-precheck/releases/latest/download/idml_precheck.py" target="_blank" rel="noopener">download idml_precheck.py</a>.</p>
+<h2>What I tested</h2>
+<p>I built 49 files with scripts in InDesign 21.6 on Windows and exported them as IDML. I ran the script and Okapi Tikal 1.48 (default settings) on all of them, and put 17 through the Redokun web app. Redokun refused three because of tracked changes. The <a href="https://github.com/linguist-coder/idml-precheck#test-results" target="_blank" rel="noopener">README on GitHub</a> lists every file with its results.</p>
+<p>I did not test Trados Studio, memoQ or other CAT tools, InDesign versions other than 21.6, macOS, files from InCopy, production files, or how the translated IDML looks when it is opened in InDesign again.</p>
