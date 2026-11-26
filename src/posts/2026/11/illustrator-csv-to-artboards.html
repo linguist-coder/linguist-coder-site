@@ -1,0 +1,374 @@
+---
+title: "Illustrator Data Merge from a CSV: One Artboard per Row, with Colors"
+date: 2026-11-27
+updated: 2026-11-27
+permalink: "/2026/11/illustrator-csv-to-artboards.html"
+tags: ["Illustrator", "ExtendScript", "automation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/XYZWR6kJewk" target="_blank" rel="noopener">Illustrator Data Merge from CSV: One Artboard per Row (Free Script)</a></p>
+
+<p>Six coffee labels, one design, and a spreadsheet with a name, origin, roast, weight, price and band color for each. The printer wants one PDF with a page per label.</p>
+<p>Illustrator has a data merge of its own, in the Variables panel. It fills text from a CSV well enough, but this job needs two things it does not do. It has no variable type for a fill color, and it shows one row at a time on the same artboard. The script in this post puts every row on its own artboard in one document, fills in the text and colors the band. Then you save the finished artboards together as one PDF.</p>
+<figure class="diagram native"><img src="/images/2026/11/illustrator-csv-to-artboards/result-artboards.png" alt="Seven artboards: the template and six labels with their own band colors" width="680" height="849" loading="lazy"></figure>
+
+<h2>What Illustrator's data merge does</h2>
+<p>In Illustrator 30.8.2, I opened <strong>Window &gt; Variables</strong>, clicked <strong>Import</strong>, and chose the same CSV.</p>
+<ul>
+<li>All six columns came in as text variables, the <code>Color</code> column too. <code>#C8742B</code> is just a string to Illustrator.</li>
+<li>With the band rectangle selected, the only binding command available was <strong>Make Visibility Dynamic</strong>. <strong>Make Object Dynamic</strong> stayed gray. A shape can be shown or hidden per row, and that is all. Adobe's help lists four variable types for a CSV: text, linked image, graph data and visibility.</li>
+<li>Switching data sets changed the label on the same artboard. Adobe's help describes exporting a separate file for each data set with an Actions batch. I did not test that export.</li>
+<li>A column name with a space in it (<code>Band color</code>) made the import fail with "The dataset file is invalid".</li>
+</ul>
+<figure class="diagram native"><img src="/images/2026/11/illustrator-csv-to-artboards/variables-color-is-text.png" alt="Variables panel: the Color column imported as a text variable, and only Make Visibility Dynamic is available for the rectangle" width="832" height="914" loading="lazy"></figure>
+
+<p>If all you change is text, and one file per row is what you want, the Variables panel is enough. The script is for the case where you want color from the sheet, or all the versions side by side in one file.</p>
+<h2>Name the objects</h2>
+<p>Draw the template on artboard 1. Then, in the Layers panel, give each object that changes the same name as a column in the CSV. Double-click a name in the Layers panel to rename it.</p>
+<figure class="diagram native"><img src="/images/2026/11/illustrator-csv-to-artboards/named-objects.png" alt="Layers panel with objects named Name, Weight, Origin, Roast, Price and Color" width="1432" height="885" loading="lazy"></figure>
+
+<ul>
+<li>A text object gets the cell as its text. The script replaces all the text in that object, so give each one a single style.</li>
+<li>A path or compound path gets the cell as its fill when the cell is a color like <code>#C8742B</code>. If you name a group, every path inside it gets the color, named or not, and text inside it is left alone.</li>
+<li>If two objects have the same name, both get the value.</li>
+<li>Other objects are copied as they are. The background and rule in this template keep their original look.</li>
+</ul>
+<p>The script copies every object whose bounds overlap artboard 1, including locked and hidden objects and objects on locked or hidden layers. It uses the bounds before stroke width is added, so a stroke that only reaches the artboard edge does not count. If a group's bounds overlap artboard 1, the whole group is copied. Locked and hidden layers are unlocked or shown for the run and put back afterward.</p>
+<h2>Prepare the CSV</h2>
+<pre><code>Name,Origin,Roast,Weight,Price,Color
+Morning Ridge,Colombia,Medium roast,250 g,$14.50,#C8742B
+Night Harbor,Sumatra,Dark roast,250 g,$15.00,#3E2A20
+Blue Terrace,Ethiopia,Light roast,250 g,$16.50,#2F6F8F
+Red Valley,Guatemala,Medium roast,500 g,$26.00,#A33A2E
+Green Slope,Kenya,Light roast,250 g,$17.00,#4C7A3A
+Stone Mill,Brazil,Dark roast,1 kg,$38.00,#6B5B4E
+</code></pre>
+<ul>
+<li>The first row is the column names. They have to match the object names exactly, including case. Spaces are fine here, unlike in the Variables panel. Every column needs a name, and no two columns can share one.</li>
+<li>The first column names the new artboards, so put something unique there.</li>
+<li>Colors are six hex digits, with or without <code>#</code>. In a CMYK document the script converts them to CMYK with a plain formula, not a color profile, so check the values before printing.</li>
+<li>In Excel, save with <strong>File &gt; Save As &gt; CSV UTF-8 (Comma delimited)</strong>. The script expects commas between columns, so if your Excel uses semicolons, open the file in a text editor and check. I tested a name with accents, Café Crème, saved as UTF-8. The same file saved as Windows-1252 (plain "CSV" in some Excel versions) was refused with a message to save as UTF-8.</li>
+<li>Commas, quotes and line breaks inside a cell are fine when Excel puts quotes around the cell, which it does by itself.</li>
+<li>A blank color cell keeps the template color. A blank or missing text cell clears that text object. Extra cells at the end of a row are ignored.</li>
+</ul>
+<h2>Run the script</h2>
+<p><a href="https://github.com/linguist-coder/illustrator-csv-to-artboards/releases/latest/download/CsvToArtboards.jsx" target="_blank" rel="noopener">Download CsvToArtboards.jsx</a>. The full code is also at the end of this post.</p>
+<p>Save a copy of the template first and run the script on the copy. The document should have only one artboard. Keep spare artwork out of the rectangle the new artboards will fill, to the right of and below artboard 1, including the gaps between them. If anything is there, the script stops without changing the document.</p>
+<ol>
+<li>Open the copy.</li>
+<li>Choose <strong>File &gt; Scripts &gt; Other Script...</strong> and pick <code>CsvToArtboards.jsx</code>.</li>
+<li>Choose the CSV file.</li>
+</ol>
+<p>The script adds one artboard per row in a grid to the right of and below artboard 1, 40 points apart, and names each one after the first column. When it finishes, a message says how many artboards it made. It also lists columns that matched no object, cells in a color column that are not colors, and rows with more or fewer cells than the header, up to ten problems. Read it before you go on. Blank rows are skipped, so remove them if you want the row numbers in the message to match your spreadsheet. Use <strong>View &gt; Fit All in Window</strong> to see all the artboards.</p>
+<p>The script will not start on a document that already has more than one artboard, so a second run cannot stack labels on top of the first. To change the design, edit your saved template and run it on a new copy.</p>
+<p>One <strong>Edit &gt; Undo</strong> takes the whole run back.</p>
+<h2>Check the text</h2>
+<p>Look at the longest label before you save the PDF. The script does not shrink or fit text. Point text runs on past the design, and area text that does not fit is hidden, with a red plus on the frame.</p>
+<h2>Print one PDF</h2>
+<p>Choose <strong>File &gt; Save As</strong> and pick <strong>Adobe PDF (*.PDF)</strong> as the file type. Under <strong>Use Artboards</strong>, choose <strong>Range</strong> and enter <code>2-7</code> for these six labels. For your own sheet, start at 2 and end at the last artboard number. That leaves out the template. Click <strong>Save</strong>, choose your PDF settings, then click <strong>Save PDF</strong>.</p>
+<h2>What the script does not do</h2>
+<ul>
+<li>It changes text and fill color only. No linked images, no visibility, no stroke color.</li>
+<li>A document can have up to 1000 artboards and one is the template, so the limit is 999 rows. With a large template, fewer fit on the canvas. The script checks both before it copies any artwork and stops with a message if the sheet is too big.</li>
+<li>I tested it on Windows with Illustrator 30.8.2. It uses only basic scripting calls, but I have not run it on a Mac.</li>
+</ul>
+<h2>What I tested</h2>
+<p>All 29 checks in the test file passed in Illustrator 30.8.2 on Windows. The test file builds documents from scratch and runs the script on them. In one, the band and its lettering are grouped and the group is named <code>Color</code>: the band changed color and the lettering stayed as it was. Other checks cover quoted cells with commas and line breaks, a file saved in the wrong encoding, blank and repeated column names, artwork in the way of the new artboards, a CMYK document, locked and hidden layers, and a second run on the same document. Each run that should be refused left the document unchanged.</p>
+<p>If your job needs something this does not do, such as images per row, text that has to fit a box, or the same thing in InDesign, <a href="https://www.linguist-coder.com/work-with-me.html">see how to work with me</a>.</p>
+<details>
+<summary>CsvToArtboards.jsx (full code)</summary>
+<pre><code>// CsvToArtboards.jsx  v1.1  (Illustrator, ExtendScript)
+// One artboard per CSV row, built from the artwork on the first artboard.
+//
+// How it works
+//   1. Draw the template on artboard 1. In the Layers panel, give each object
+//      you want to change the same name as a CSV column (for example &quot;Name&quot;).
+//   2. Run the script and choose the CSV file (first row = column names).
+//   3. For every row, the script copies the artwork of artboard 1 to a new
+//      artboard and fills in the named objects:
+//        - text frame        -&gt; its text becomes the cell value
+//        - path / compound   -&gt; if the cell is a hex color (#RRGGBB), it
+//                               becomes the fill color
+//      All objects with the same name get the same value.
+//   4. Artboard 1 keeps the template. New artboards are named after the
+//      first column.
+//
+// Save the CSV as UTF-8 (&quot;CSV UTF-8&quot; in Excel).
+// MIT License. Linguist Coder. https://www.linguist-coder.com/
+#target illustrator
+
+(function () {
+    var TITLE = &quot;CSV to Artboards&quot;;
+    var MAX_ARTBOARDS = 1000;
+    var GAP = 40; // points between artboards
+    var TEST = $.global.CSV2AB_TEST; // used only by the test runner
+    function say(m) { if (TEST) TEST.log.push(m); else alert(m, TITLE); }
+
+    if (app.documents.length === 0) {
+        say(&quot;Open the template document first.&quot;);
+        return;
+    }
+    var doc = (TEST &amp;&amp; TEST.doc) ? TEST.doc : app.activeDocument;
+
+    // ---------- CSV ----------
+    function readText(f) {
+        f.encoding = &quot;UTF-8&quot;;
+        if (!f.open(&quot;r&quot;)) return null;
+        var s = f.read();
+        f.close();
+        if (s.charCodeAt(0) === 0xFEFF) s = s.substring(1);
+        return s;
+    }
+
+    // RFC 4180 style: quoted fields, &quot;&quot; inside quotes, commas and line breaks inside quotes.
+    function parseCsv(s) {
+        var rows = [], row = [], field = &quot;&quot;, i = 0, q = false, c;
+        while (i &lt; s.length) {
+            c = s.charAt(i);
+            if (q) {
+                if (c === '&quot;') {
+                    if (s.charAt(i + 1) === '&quot;') { field += '&quot;'; i += 2; continue; }
+                    q = false; i++; continue;
+                }
+                field += c; i++; continue;
+            }
+            if (c === '&quot;') { q = true; i++; continue; }
+            if (c === &quot;,&quot;) { row.push(field); field = &quot;&quot;; i++; continue; }
+            if (c === &quot;\r&quot;) { i++; continue; }
+            if (c === &quot;\n&quot;) { row.push(field); rows.push(row); row = []; field = &quot;&quot;; i++; continue; }
+            field += c; i++;
+        }
+        if (field !== &quot;&quot; || row.length &gt; 0) { row.push(field); rows.push(row); }
+        // drop empty lines after the first one (the first line is always the header)
+        var out = rows.length ? [rows[0]] : [];
+        for (var r = 1; r &lt; rows.length; r++) {
+            if (rows[r].join(&quot;&quot;).replace(/\s/g, &quot;&quot;) !== &quot;&quot;) out.push(rows[r]);
+        }
+        return out;
+    }
+
+    function trim(s) { return String(s).replace(/^\s+|\s+$/g, &quot;&quot;); }
+
+    var csvFile = TEST ? TEST.file : File.openDialog(&quot;Choose the CSV file&quot;, &quot;CSV:*.csv,All files:*.*&quot;);
+    if (!csvFile) return;
+    var text = readText(csvFile);
+    if (text === null) { say(&quot;Could not read the file.&quot;); return; }
+    if (text.indexOf(&quot;\uFFFD&quot;) &gt;= 0) {
+        say(&quot;The file has characters that are not UTF-8.\nSave it as \&quot;CSV UTF-8\&quot; and run again.&quot;);
+        return;
+    }
+    var table = parseCsv(text);
+    if (table.length &lt; 2) { say(&quot;The CSV needs a header row and at least one data row.&quot;); return; }
+    var head = [];
+    for (var h = 0; h &lt; table[0].length; h++) head.push(trim(table[0][h]));
+    var rows = table.slice(1);
+    for (var h2 = 0; h2 &lt; head.length; h2++) {
+        if (head[h2] === &quot;&quot;) {
+            say(&quot;Column &quot; + (h2 + 1) + &quot; has no name in the first row.\nGive every column a name and run again.&quot;);
+            return;
+        }
+        for (var h3 = 0; h3 &lt; h2; h3++) {
+            if (head[h3] === head[h2]) {
+                say(&quot;Two columns are named \&quot;&quot; + head[h2] + &quot;\&quot; (columns &quot; + (h3 + 1) + &quot; and &quot; + (h2 + 1) + &quot;).\nRename one and run again.&quot;);
+                return;
+            }
+        }
+    }
+
+    // ---------- template ----------
+    var abs = doc.artboards;
+    if (abs.length &gt; 1) {
+        say(&quot;This document has &quot; + abs.length + &quot; artboards. Run the script on a document\n&quot; +
+            &quot;that has only the template artboard (for example, a copy saved before the last run).&quot;);
+        return;
+    }
+    if (abs.length + rows.length &gt; MAX_ARTBOARDS) {
+        say(&quot;This would need &quot; + (abs.length + rows.length) + &quot; artboards. Illustrator allows &quot; +
+              MAX_ARTBOARDS + &quot;.\nSplit the CSV and run again.&quot;);
+        return;
+    }
+    var r0 = abs[0].artboardRect; // [left, top, right, bottom]
+    var W = r0[2] - r0[0], H = r0[1] - r0[3];
+
+    // Template = every top-level object that touches artboard 1, on any layer,
+    // including locked and hidden objects. Locked or hidden layers are opened
+    // for the run and put back at the end.
+    function touches(b) { // b = [left, top, right, bottom]
+        return b[0] &lt; r0[2] &amp;&amp; b[2] &gt; r0[0] &amp;&amp; b[1] &gt; r0[3] &amp;&amp; b[3] &lt; r0[1];
+    }
+    var tpl = [], others = [], layerState = [];
+    function walk(layer) {
+        layerState.push([layer, layer.locked, layer.visible]);
+        if (!layer.visible) layer.visible = true;
+        if (layer.locked) layer.locked = false;
+        for (var i = 0; i &lt; layer.pageItems.length; i++) {
+            var it = layer.pageItems[i];
+            if (it.parent !== layer) continue;
+            var b;
+            try { b = it.geometricBounds; } catch (e) { continue; }
+            if (touches(b)) tpl.push(it); else others.push([it, b]);
+        }
+        for (var j = 0; j &lt; layer.layers.length; j++) walk(layer.layers[j]);
+    }
+    function restoreLayers() {
+        for (var i = layerState.length - 1; i &gt;= 0; i--) {
+            try { layerState[i][0].locked = false; layerState[i][0].visible = layerState[i][2]; layerState[i][0].locked = layerState[i][1]; } catch (e) {}
+        }
+    }
+    for (var L0 = 0; L0 &lt; doc.layers.length; L0++) walk(doc.layers[L0]);
+    if (tpl.length === 0) { restoreLayers(); say(&quot;Artboard 1 is empty. Draw the template there first.&quot;); return; }
+    // keep stacking order: bottom-most first
+    tpl.reverse();
+
+    // Which column names have at least one object?
+    function collectNamed(items, name, out) {
+        for (var i = 0; i &lt; items.length; i++) {
+            var it = items[i];
+            if (it.name === name) out.push(it);
+            if (it.typename === &quot;GroupItem&quot;) collectNamed(it.pageItems, name, out);
+        }
+        return out;
+    }
+    var unused = [];
+    for (var u = 0; u &lt; head.length; u++) {
+        if (collectNamed(tpl, head[u], []).length === 0) unused.push(head[u]);
+    }
+    if (unused.length === head.length) {
+        restoreLayers();
+        say(&quot;No object on artboard 1 has a name that matches a column.\n&quot; +
+              &quot;Columns: &quot; + head.join(&quot;, &quot;) + &quot;\n\nName the objects in the Layers panel.&quot;);
+        return;
+    }
+
+    // ---------- layout: grid to the right of and below artboard 1 ----------
+    var COLS = Math.max(1, Math.ceil(Math.sqrt(rows.length + 1)));
+    function slot(n) { // n = 1..rows.length (0 is the template)
+        var col = n % COLS, line = Math.floor(n / COLS);
+        return [col * (W + GAP), line * (H + GAP)];
+    }
+
+    function hexColor(v) {
+        var m = /^#?([0-9a-fA-F]{6})$/.exec(trim(v));
+        if (!m) return null;
+        var hex = m[1];
+        if (doc.documentColorSpace === DocumentColorSpace.CMYK) {
+            var rr = parseInt(hex.substr(0, 2), 16) / 255, gg = parseInt(hex.substr(2, 2), 16) / 255, bb = parseInt(hex.substr(4, 2), 16) / 255;
+            var k = 1 - Math.max(rr, gg, bb), cm = new CMYKColor();
+            cm.black = k * 100;
+            cm.cyan = k &lt; 1 ? (1 - rr - k) / (1 - k) * 100 : 0;
+            cm.magenta = k &lt; 1 ? (1 - gg - k) / (1 - k) * 100 : 0;
+            cm.yellow = k &lt; 1 ? (1 - bb - k) / (1 - k) * 100 : 0;
+            return cm;
+        }
+        var c = new RGBColor();
+        c.red = parseInt(hex.substr(0, 2), 16);
+        c.green = parseInt(hex.substr(2, 2), 16);
+        c.blue = parseInt(hex.substr(4, 2), 16);
+        return c;
+    }
+
+    // A group named after a color column: color its paths, leave text alone.
+    function fillGroup(grp, color) {
+        for (var g = 0; g &lt; grp.pageItems.length; g++) {
+            var c = grp.pageItems[g];
+            if (c.typename === &quot;PathItem&quot;) { c.filled = true; c.fillColor = color; }
+            else if (c.typename === &quot;CompoundPathItem&quot;) {
+                for (var p = 0; p &lt; c.pathItems.length; p++) { c.pathItems[p].filled = true; c.pathItems[p].fillColor = color; }
+            }
+            else if (c.typename === &quot;GroupItem&quot;) fillGroup(c, color);
+        }
+    }
+
+    var problems = [];
+    function apply(it, value, rowNo, col) {
+        if (it.typename === &quot;TextFrame&quot;) { it.contents = value; return; }
+        var color = hexColor(value);
+        if (!color) {
+            if (value !== &quot;&quot;) problems.push(&quot;Row &quot; + rowNo + &quot;, &quot; + col + &quot;: \&quot;&quot; + value + &quot;\&quot; is not a #RRGGBB color.&quot;);
+            return;
+        }
+        if (it.typename === &quot;PathItem&quot;) { it.filled = true; it.fillColor = color; return; }
+        if (it.typename === &quot;CompoundPathItem&quot;) {
+            for (var p = 0; p &lt; it.pathItems.length; p++) { it.pathItems[p].filled = true; it.pathItems[p].fillColor = color; }
+            return;
+        }
+        if (it.typename === &quot;GroupItem&quot;) { fillGroup(it, color); return; }
+        problems.push(&quot;Row &quot; + rowNo + &quot;, &quot; + col + &quot;: a &quot; + it.typename + &quot; cannot take a value.&quot;);
+    }
+
+    function safeName(s, n) {
+        s = trim(s).replace(/[\\\/:*?&quot;&lt;&gt;|]/g, &quot;_&quot;);
+        return s === &quot;&quot; ? (&quot;Row &quot; + n) : s;
+    }
+
+    // Will the grid fit on the canvas? The canvas is a rectangle and artboard 1
+    // is the top-left corner of the grid, so it is enough to try one artboard at
+    // the bottom-right corner. If Illustrator refuses it, nothing has changed.
+    var lastLine = Math.floor(rows.length / COLS);
+    // Artwork already in the space the new artboards will take would end up on them.
+    var gR = r0[0] + COLS * (W + GAP) - GAP, gB = r0[1] - (lastLine + 1) * (H + GAP) + GAP;
+    for (var o = 0; o &lt; others.length; o++) {
+        var ob = others[o][1];
+        if (ob[0] &lt; gR &amp;&amp; ob[2] &gt; r0[0] &amp;&amp; ob[1] &gt; gB &amp;&amp; ob[3] &lt; r0[1]) {
+            restoreLayers();
+            say(&quot;There is artwork to the right of or below artboard 1, where the new artboards go.\n&quot; +
+                &quot;Nothing was changed. Move that artwork away and run again.&quot;);
+            return;
+        }
+    }
+    var cornerX = Math.min(COLS - 1, rows.length) * (W + GAP), cornerY = lastLine * (H + GAP);
+    try {
+        var probe = abs.add([r0[0] + cornerX, r0[1] - cornerY, r0[2] + cornerX, r0[3] - cornerY]);
+        probe.remove();
+    } catch (eAdd) {
+        restoreLayers();
+        say(&quot;The artboards for &quot; + rows.length + &quot; rows do not fit on the canvas.\n&quot; +
+            &quot;Nothing was changed. Use a smaller template, or split the CSV.&quot;);
+        return;
+    }
+    var added = [], rowAt = 0;
+    try {
+    for (var a = 0; a &lt; rows.length; a++) {
+        var off0 = slot(a + 1);
+        added.push(abs.add([r0[0] + off0[0], r0[1] - off0[1], r0[2] + off0[0], r0[3] - off0[1]]));
+    }
+
+    for (var i = 0; i &lt; rows.length; i++) {
+        var row = rows[i], n = i + 1;
+        var off = slot(n);
+        var ab = added[i];
+        ab.name = safeName(row[0] === undefined ? &quot;&quot; : row[0], n);
+        var copies = [];
+        for (var t = 0; t &lt; tpl.length; t++) {
+            var d = tpl[t].duplicate();
+            d.translate(off[0], -off[1]);
+            copies.push(d);
+        }
+        for (var cI = 0; cI &lt; head.length; cI++) {
+            var v = row[cI] === undefined ? &quot;&quot; : row[cI];
+            var targets = collectNamed(copies, head[cI], []);
+            for (var k = 0; k &lt; targets.length; k++) apply(targets[k], v, n + 1, head[cI]);
+        }
+        if (row.length !== head.length) {
+            problems.push(&quot;Row &quot; + (n + 1) + &quot; has &quot; + row.length + &quot; cells; the header has &quot; + head.length + &quot;.&quot;);
+        }
+        rowAt = n;
+    }
+    } catch (eRun) {
+        restoreLayers();
+        say(&quot;Illustrator stopped with an error after row &quot; + (rowAt + 1) + &quot;:\n&quot; + eRun.message +
+            &quot;\n\nThe document is only partly built. Close it without saving and run the script on a fresh copy.&quot;);
+        return;
+    }
+
+    restoreLayers();
+    var msg = &quot;Created &quot; + rows.length + &quot; artboard&quot; + (rows.length === 1 ? &quot;&quot; : &quot;s&quot;) + &quot;.&quot;;
+    if (unused.length) msg += &quot;\nColumns with no matching object: &quot; + unused.join(&quot;, &quot;);
+    if (problems.length) {
+        msg += &quot;\n\n&quot; + problems.length + &quot; problem&quot; + (problems.length === 1 ? &quot;&quot; : &quot;s&quot;) + &quot;:\n&quot; + problems.slice(0, 10).join(&quot;\n&quot;);
+        if (problems.length &gt; 10) msg += &quot;\n...and &quot; + (problems.length - 10) + &quot; more.&quot;;
+    }
+    say(msg);
+})();
+</code></pre>
+</details>

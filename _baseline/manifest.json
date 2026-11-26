@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/11/illustrator-csv-to-artboards.html",
+  "title": "Illustrator Data Merge from a CSV: One Artboard per Row, with Colors",
+  "published": "2026-11-27",
+  "updated": "2026-11-27",
+  "tags": [
+   "Illustrator",
+   "ExtendScript",
+   "automation"
+  ],
+  "raw_sha256": "a630811ace27f40e2291e96d85897523ae12e2dd86c27585664a74394f9e01ab",
+  "rewritten_sha256": "a630811ace27f40e2291e96d85897523ae12e2dd86c27585664a74394f9e01ab",
+  "raw_len": 23431,
+  "images": {},
+  "file": "src/posts/2026/11/illustrator-csv-to-artboards.html"
+ },
+ {
   "path": "/2026/11/missing-or-extra-text-idml-translation.html",
   "title": "Missing or Extra Text When You Import IDML for Translation",
   "published": "2026-11-25",
