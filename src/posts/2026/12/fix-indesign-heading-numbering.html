@@ -1,0 +1,153 @@
+---
+title: "How to Fix InDesign Heading Numbering That Shows 2.2.2 or 3.3"
+date: 2026-12-01
+updated: 2026-12-01
+permalink: "/2026/12/fix-indesign-heading-numbering.html"
+tags: ["InDesign", "ExtendScript", "automation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/bFUbKAZK9JA" target="_blank" rel="noopener">InDesign Heading Numbers Showing 2.2.2? Find the Cause from the Pattern</a></p>
+
+<p>Your headings are set up as a three-level list, but the numbers come out as 2.2.2, 2.2 and 3.3 instead of 1.1.2, 1.2 and 2.1. The way they break usually tells you which setting is wrong.</p>
+<figure class="diagram native"><img src="/images/2026/12/fix-indesign-heading-numbering/broken-numbers.png" alt="InDesign page with numbered headings: 1 LOGO, 1.1 CORRECT, 1.1.1 IDEA, 2.2.2 SPACE, 2.2 WRONG, 2 TYPE, 3.3 FONTS, 1.1.1 SIZES, 3 COLOR, 4.4 PRINT, 5.5 SCREEN." width="436" height="496" loading="lazy"><figcaption>The test document with the broken setup. SPACE should be 1.1.2, WRONG 1.2, and FONTS 2.1.</figcaption></figure>
+
+<p>I rebuilt the broken setups in InDesign and recorded the numbers each one produced. At the end there is a script that reads the numbering settings in a document and points to the ones that cause these patterns.</p>
+<h2>Read the pattern</h2>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">What you see</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Under section 1.1, the second subsection shows 2.2.2, and the next section shows 2.2</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The Number field uses <code>^#</code> in more than one position</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Sections continue the count from the previous chapter: chapter 3 starts at 3.3, then 3.4</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The section style does not restart</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Sections in later chapters show 1.3, 1.4, 1.5</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Numbering is turned off in the chapter style, or the section style uses a different list</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Sections show 0.1, 0.2, 0.3 and do not restart in the next chapter</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The chapter style's Number field is empty, or holds only a tab or a space</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A subsection shows 1.0.1</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Several setups give this. See "Subsections that show 1.0.1"</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Subsections keep counting across sections: 1.1.3 under section 1.2, 1.1.4 under 2.1</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The subsection style uses a different list</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The first subsection of section 1.2 shows 1.2.3</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The subsection style restarts only after level 1</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A subsection directly under chapter 2 shows 2.4.1</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A level is skipped: a level 3 heading follows a level 1 heading</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">The first section in chapter 2 shows 2.5, its subsection 2.5.1, and the next section 2.6</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">That section's start value, compared with its style. Check it even if Mode shows Continue from Previous Number</td>
+</tr>
+</tbody>
+</table>
+<h2>Where the settings are</h2>
+<p>Each heading level is a paragraph style. Open the style (double-click it in the Paragraph Styles panel) and go to Bullets and Numbering. Start with these settings in the heading styles:</p>
+<ul>
+<li><strong>List.</strong> All heading styles must use the same list.</li>
+<li><strong>Level.</strong> 1 for chapters, 2 for sections, 3 for subsections.</li>
+<li><strong>Number.</strong> The number field. <code>^1</code> is the level 1 number, <code>^2</code> the level 2 number, and so on. <code>^#</code> is the number of the current level, whatever that level is.</li>
+<li><strong>Restart Numbers at This Level After.</strong> For levels 2 and 3. Turn it on and choose Any Previous Level.</li>
+</ul>
+<p>A working setup in my tests:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Style</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Level</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Number</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Restart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Chapter</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">1</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>^1^t</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">(none for level 1)</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Section</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">2</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>^1.^2^t</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Any Previous Level</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Subsection</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">3</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>^1.^2.^3^t</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Any Previous Level</td>
+</tr>
+</tbody>
+</table>
+<p>(<code>^t</code> is a tab after the number.)</p>
+<h2><code>^#</code> in every position</h2>
+<p><code>^#</code> means "the number of this level". In a level 3 style, <code>^#.^#.^#</code> shows the level 3 number three times, so the third subsection is 3.3.3.</p>
+<p>Use the level placeholders instead: <code>^1.^2.^3</code> for level 3, <code>^1.^2</code> for level 2. The small arrow to the right of the Number field opens Insert Number Placeholder, which lists Current Level, Level 1, Level 2 and so on.</p>
+<p>Fixing the Number field is often only half of it. In my test, changing the fields to <code>^1.^2</code> and <code>^1.^2.^3</code> turned 2.2.2 into 1.1.2, but chapter 3 still showed 3.3 and 3.4 for its sections. That second problem was the restart setting.</p>
+<h2>Numbers that do not go back to 1</h2>
+<p>If a section style does not restart after the chapter level, its numbers keep counting through the document. In my test, chapter 1 had sections 1.1 and 1.2, and the sections of chapter 3 came out as 3.3 and 3.4.</p>
+<p>In the level 2 and level 3 styles, turn on Restart Numbers at This Level After and choose Any Previous Level.</p>
+<p>If the restart is set to a specific level, check that it includes the level directly above. In my test, a subsection style set to restart only after level 1 gave 1.2.3 for the first subsection of section 1.2.</p>
+<h2>Chapter numbers you do not want to show</h2>
+<p>If you empty the chapter style's Number field to hide the chapter number, the levels below it break. In my tests the sections showed 0.1, 0.2, 0.3 and did not restart in the next chapter. A Number field with only a tab, or only a space, gave the same result. The chapter counted correctly with <code>^1</code> alone, and a single <code>^#</code> followed by a tab also worked.</p>
+<p>Turning numbering off in the chapter style had a similar effect. The first section in chapter 2 showed 1.3, and chapter 3 started at 1.4.</p>
+<p>What worked: keep <code>^1</code> in the chapter style's Number field, and apply a character style to the number (Character Style in the same dialog) that makes it invisible. I used 0.1 pt with no fill color. The sections then numbered 1.1, 2.1, 3.1 correctly. I did not measure whether the hidden number leaves a visible gap, so check the heading at high zoom after you apply it.</p>
+<h2>Styles in different lists</h2>
+<p>All heading styles must point to the same list. When I moved only the subsection style to another list, its numbers kept counting across sections (1.1.3 under section 1.2), and the section part stayed at 1.1. When I moved only the section style, the subsections showed 1.0.1, and the sections continued as 1.3, 1.4 in later chapters.</p>
+<p>A document can hold more than one list. Compare the List setting in the chapter, section and subsection styles.</p>
+<h2>A skipped level</h2>
+<p>When I put a subsection under the first chapter before any level 2 heading, it showed 1.0.1. In another test, chapter 1 ended at section 1.4. A subsection directly under chapter 2 kept the 4 and showed 2.4.1. Changing that heading to the section style gave 2.1.</p>
+<p>Either the heading has the wrong style, or the document really skips a level and needs a level 2 heading.</p>
+<h2>Subsections that show 1.0.1</h2>
+<p>The 0 is where the section number should be. Start with the section heading. Any of these settings can be in the style or in a single paragraph. To check a paragraph, select the heading and open Bullets and Numbering in the Paragraph panel menu.</p>
+<ul>
+<li><strong>Is there a section heading between the chapter and the subsection?</strong> If not, see "A skipped level" above.</li>
+<li><strong>Does the section use the chapter's list?</strong> Compare List in the section style and in the paragraph with the chapter style's. In my tests the section still showed a number (1.1, or 1.3 and 1.4 in later chapters) while its subsection showed 1.0.1, so check this even if the section looks right.</li>
+<li><strong>Does the section heading show a number?</strong> If it is blank, check that numbering is on, and compare the paragraph's Number field with the section style's. An empty field, or one with only spacing such as a tab, a space or an em space, gave 1.0.1 in my tests. Use <code>^1.^2^t</code> for the number followed by a tab. If only this paragraph differs, fix it there.</li>
+<li><strong>Does the section paragraph start with a table?</strong> InDesign gave that paragraph no number. Put the heading text before the table.</li>
+<li><strong>Does the middle number come from <code>^2</code>?</strong> Check the subsection style's Number field and the subsection paragraph's. A typed 0 in <code>^1.0.^3</code> prints as 0. The script misses it in the style. If only the paragraph has the typed 0, the report tells you its Number field differs from the style's.</li>
+</ul>
+<h2>One heading that is different</h2>
+<p>A paragraph can override its style. In my tests, a section heading restarted by hand at 5 showed 2.5. Its subsection became 2.5.1, and the next section in that chapter became 2.6.</p>
+<p>The paragraph's own setting is in Bullets and Numbering in the Paragraph panel menu (Mode, and the start number next to it). In my scripted test, switching the paragraph back to Continue from Previous Number left it at 2.5, because the start value of 5 stayed. Setting the start value back to 1, or clearing the paragraph overrides, fixed it. The script below reports a start value that stayed behind like this.</p>
+<h2>A script that lists the settings</h2>
+<p>Checking each heading style by hand takes a while in a long document, and the broken style is often not the one where the numbers look wrong. The script checks numbered styles, story text and cells in top-level tables. It skips footnotes and nested tables. The report flags suspect style settings, paragraph overrides and skipped levels within a story. Running it leaves the document unchanged.</p>
+<p>Download: <a href="https://github.com/linguist-coder/indesign-numbering-check" target="_blank" rel="noopener">CheckNumbering.jsx on GitHub</a>. Put CheckNumbering.jsx in your Scripts panel folder, open the document you want to check, and double-click the script in the Scripts panel.</p>
+<p>For the setup at the top of this post, the report was:</p>
+<pre><code>Style settings (3):
+Head1: the Number field contains ^# 2 times. Each of those positions shows this level's number. Use ^1.^2.
+Head1: does not restart after a higher level, so numbers keep counting into the next chapter.
+Head2: the Number field contains ^# 3 times. Each of those positions shows this level's number. Use ^1.^2.^3.
+
+Numbered paragraph styles (3):
+Title: list Heads, level 1, ^#[tab], restart -
+Head1: list Heads, level 2, ^#.^#[tab], restart off
+Head2: list Heads, level 3, ^#.^#.^#[tab], restart after level 2
+</code></pre>
+<figure class="diagram native"><img src="/images/2026/12/fix-indesign-heading-numbering/alert.png" alt="InDesign Script Alert listing three style settings for Head1 and Head2, then the three numbered paragraph styles." width="612" height="476" loading="lazy"><figcaption>The same report in InDesign.</figcaption></figure>
+
+<p>Warnings come first, then every numbered style with its settings. The alert shows the first 20 lines of a long report, and a final line tells you how many more there are. Fix the first warnings and run it again.</p>
+<p>The report includes numbered steps, figure captions and unused styles. Check the style name before you change a restart setting. It does not catch every mistake. For example, a subsection style in the wrong list passes if that list also has level 1 and level 2 styles.</p>
+<h2>What I tested</h2>
+<p>I built the heading styles and a short test document by script in InDesign 2026 (21.6) and 2027 (22.0) on Windows, and recorded the numbers InDesign displayed for each setup. The two versions gave the same numbers. I exported five of the setups to PDF from InDesign 2026, and the numbers in the PDF matched.</p>
+<p>I ran the script on 47 test documents, and it gave warnings in 37 of them. In one test, subsections restarted only after a chapter heading. The checker flagged the rule. Each chapter in that sample had at most one section with subsections, so the numbers still looked right. In another test, the report identified all three chapter headings where I had added numbering by hand. The other ten produced no warnings. One of those was the typed 0 in the subsection field, which the script misses.</p>
+<p>In a second text frame that was not threaded to the first, the numbers continued at 4 and 4.1. I did not test the order of unthreaded frames, a list with the option to continue numbers across stories turned off, numbering across the documents of a book, or macOS.</p>
