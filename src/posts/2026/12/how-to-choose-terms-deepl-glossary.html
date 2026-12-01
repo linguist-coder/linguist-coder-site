@@ -1,0 +1,138 @@
+---
+title: "How to Choose Terms for a DeepL Glossary"
+date: 2026-12-02
+updated: 2026-12-02
+permalink: "/2026/12/how-to-choose-terms-deepl-glossary.html"
+tags: ["translation", "DeepL", "automation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/pD3gmGsE0GE" target="_blank" rel="noopener">Which Terms Belong in a DeepL Glossary? I Tested Two Lists</a></p>
+
+<p>I built two DeepL glossaries from the same data and compared them. One held the 40 most frequent terms with a consistent translation. For the other, I chose 10 terms whose usual German wording was often missing from DeepL's output, and left out terms that clash with longer phrases. On the same test products, the 40-term glossary made the output match the existing translation less often. The 10-term glossary made it match more often.</p>
+<h2>The test</h2>
+<p>The data is ingredient lists from Open Food Facts, a public food database. Many products have the same list in English and in German, and the German serves as the existing translation. I kept 1,494 products whose lists split into the same number of ingredients in both languages. I split them by their first listed brand (the product code when the brand was blank): 1,055 products to build the glossaries, 439 to test on. Products on opposite sides can still share a secondary brand.</p>
+<p>On the build products, 207 terms appeared at least eight times and had the same German translation in at least 75% of uses. Both glossaries came from these terms (English to German):</p>
+<ul>
+<li><strong>Frequency, 40 terms.</strong> The 40 most frequent of them. Examples: sugar → Zucker, salt → Salz, water → Wasser, yeast → Hefe, starch → Stärke.</li>
+<li><strong>Effect, 10 terms.</strong> I translated up to 200 build products without a glossary. For each term found in at least three of them, I checked how often its usual German translation appeared anywhere in the translated list. Thirteen terms fell below 80%. I dropped two that were really two terms run together, and "skimmed milk", which would also fire inside "skimmed milk powder". Examples: butterfat → Butterreinfett, clarified butter → Butterreinfett, carrot → Karotte, milk protein → Milcheiweiß.</li>
+</ul>
+<p>The frequency glossary got none of those screens.</p>
+<p>I then took two sets of 150 test products (A and B) and translated each set seven times: three times without a glossary, and twice with each glossary.</p>
+<p>To score a run, I used products where every run returned the same number of ingredients as the German label: 135 products in A and 132 in B. The script pairs ingredients in order, strips numbers and some punctuation, collapses extra spaces, and counts an ingredient as a match when the text is the same apart from case. Lists of equal length can still put ingredients in a different order. In one set A product, the script paired "sugar" with "Speisesalz". This measures agreement with how these products were already translated, which is what a glossary is for. It does not measure whether the German is correct. "Karotten" and "Möhren" are both fine German. Only one of them matches a label that says "Möhren". The labels were entered by volunteers and have their own mistakes, and I do not read German well enough to judge the translations myself.</p>
+<h2>The results</h2>
+<p>Change in matching ingredients, against the first run without a glossary:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Run</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Set A (1,678 ingredients)</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Set B (1,686 ingredients)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">No glossary, two repeats</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">−3, 0</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">−1, +5</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Effect glossary, 10 terms, two runs</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><strong>+23, +17</strong></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><strong>+13, +12</strong></td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Frequency glossary, 40 terms, two runs</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><strong>−12, −16</strong></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><strong>−16, −21</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Against the first baseline, the two repeats ranged from three fewer matches to five more. Both runs of each glossary moved farther than that, in the same direction, in both sets.</p>
+<h2>Standalone sugar and salt stayed the same</h2>
+<p>In set A, "sugar" appeared as its own ingredient 98 times and "salt" 66 times. Without a glossary, DeepL already produced Zucker and Salz for every one of them, and the glossary changed none of them. Among entries that appeared in the scored ingredients, 26 had no gains or losses in A and 31 had none in B. In each set, one of the 40 entries did not appear at all.</p>
+<p>Where these entries did change something, it was mostly in longer ingredients.</p>
+<h2>A short entry also applies inside longer phrases</h2>
+<p>Some ingredients that stopped matching with the frequency glossary:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Source</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Existing German</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Without glossary</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">With frequency glossary</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Glossary entry in the source phrase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">drinking water</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Trinkwasser</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Trinkwasser</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Wasser</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">water → Wasser</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">baker's yeast</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Backhefe</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Backhefe</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Hefe</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">yeast → Hefe</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">corn starch</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Maisstärke</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Maisstärke</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Stärke</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">starch → Stärke</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">cane sugar</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Rohrzucker</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Rohrzucker</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Zucker</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">sugar → Zucker</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">wild garlic</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Bärlauch</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Bärlauch</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Knoblauch</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">garlic → Knoblauch</td>
+</tr>
+</tbody>
+</table>
+<p>In German the longer term is often one word, so the loss is easy to miss when you skim the output. "Trinkwasser" became "Wasser", and "Trink" is gone.</p>
+<figure class="diagram native"><img src="/images/2026/12/how-to-choose-terms-deepl-glossary/glossary-demo.png" alt="Terminal output. Source: Ingredients: wheat flour, drinking water, baker&#x27;s yeast, corn starch, cane sugar, salt. Without glossary: Zutaten: Weizenmehl, Trinkwasser, Backhefe, Maisstärke, Rohrzucker, Salz. With a glossary of water, yeast, starch, sugar and salt: Zutaten: Weizenmehl, Wasser, Hefe, Maisstärke, Zucker, Salz." width="1780" height="700" loading="lazy"><figcaption>The same thing on one sentence with five short entries (DeepL API Free, 1 December 2026). Corn starch stayed Maisstärke here.</figcaption></figure>
+
+<p>Before adding a short term, search your source for longer phrases that contain it and look at how they are translated now.</p>
+<h2>The same request does not always give the same output</h2>
+<p>I sent the same products three times with no glossary. Comparing any two of those runs, 9 to 14 of 150 products came back different in set A, and 17 to 21 in set B. Without the repeats, I would have read all of those changes as effects of a glossary.</p>
+<p>My script found none of the 10 effect glossary terms in 120 English lists in set B. Against the first run without a glossary, 20 of those translations differed with the glossary and 13 differed without it, all on 7 November. On 1 December the counts were 22 and 17, against the same November baseline. In set A, 121 lists had no detected term. The two glossary runs differed from the November baseline on 16 and 15 lists. The two December runs without a glossary each differed on seven. These counts do not say what caused any one change.</p>
+<p>One change repeated. The 10-term glossary includes "flavorings → Aromen". Among the scored products, one "flavoring" item in set A read "Aromen" in both runs with the 10-term glossary. In set B, three "flavoring" items and one "flavor" item did too. At the same positions, all three runs without a glossary gave "Aroma" or "Aromastoffe". My script missed these because it can add an ending to an entry but cannot drop one.</p>
+<h2>One term's numbers are thin</h2>
+<p>I gave each entry a verdict from the ingredients it gained and lost, including longer phrases that contain it: keep, remove, no effect, human review, or no data (the term did not appear). Then I scored the no-glossary repeats with the same table, as if the glossary had been applied. Run-to-run variation alone produced up to three "remove" verdicts and up to four "keep" verdicts.</p>
+<p>In the frequency glossary runs, "water" came out as keep in set A and remove in set B. In A, the first run gained one match and the second gained two, all in longer ingredients. In B, both runs lost four.</p>
+<p>The effect glossary also lost matches: 1 to 7 per run. In one set A ingredient, the label and all three runs without a glossary read "Möhren". Both runs with the 10-term glossary gave "Karotten". The glossary includes "carrot → Karotte".</p>
+<h2>Checks before adding a term</h2>
+<ol>
+<li><strong>Is the term translated one way in your existing translations?</strong> If not, someone has to decide which translation is right before it goes into a glossary.</li>
+<li><strong>Does DeepL produce that translation without a glossary?</strong> If it already does, the entry has nothing to fix.</li>
+<li><strong>Does the term sit inside longer phrases?</strong> Search the source, check the current translations of those phrases, and test them again after you add the entry. Adding the longer phrases as entries is one possible fix, and its output needs checking too.</li>
+<li><strong>Test on documents you did not use to choose the terms.</strong> Set them aside first. Translate them without the glossary, with it, and without it again. Compare the same passages in every run, and note how many you could compare.</li>
+<li><strong>Read one entry against the repeat.</strong> For each entry, count matches gained and lost, including longer phrases. Compare that with the same count from the repeat run without a glossary, and read the changed passages. If the decision rests on one or two examples, try the entry on more text.</li>
+</ol>
+<p>An English-to-German entry gives DeepL one preferred translation for a word or phrase. If your existing translations use different German terms for two senses of an English word, try entries for the longer phrases and check both in context.</p>
+<h2>The script</h2>
+<p>The scripts are on GitHub: <a href="https://github.com/linguist-coder/deepl-glossary-check" target="_blank" rel="noopener">linguist-coder/deepl-glossary-check</a>. <code>tools/fetch_off.py</code> downloads the Open Food Facts lists (it needs DuckDB). <code>glossary_eval.py</code> builds both glossaries, runs the translations through the DeepL API, and writes <code>report.json</code> with the ingredient scores. The translations themselves are in <code>runs.json</code>, which I used to compare whole lists and wording across runs.</p>
+<p>Set <code>DEEPL_KEY_FILE</code> to the path of a file that contains your API key. Translations are cached in the work folder, so running the same step again does not send the text again. The repeats are separate requests by design, so they use your character quota the first time. Set A had 29,936 English characters per run and set B 33,260.</p>
+<p>To use your own ingredient lists, supply one JSON object per product with <code>code</code>, <code>brands</code>, <code>en</code> and <code>de</code>, with the English and German ingredients in the same order. Running prose would need a different splitter and scorer. I sent only public data.</p>
+<h2>Limits</h2>
+<ul>
+<li>One language pair and one kind of text. Ingredient lists are short phrases. A glossary may behave differently in full sentences.</li>
+<li>135 and 132 products is small. The direction held across both sets and both runs. The sizes would change with other data.</li>
+<li>Set A was the test set in an earlier version of the script, where I found bugs in the scoring. Set B was first scored after those fixes. The terms were chosen on build products only in both cases.</li>
+<li>The runs were made on two dates, 7 November and 1 December 2026. In set B, the repeat from the same day changed −1, and the one from December changed +5.</li>
+<li>The comparison is between these two finished glossaries. It does not show that a 10-term glossary chosen this way always beats a 40-term one. Testing that would need glossaries of equal size with the same screens, on new products.</li>
+</ul>
+<h2>Tested with</h2>
+<p>DeepL API Free, v3 glossaries, English to German, November and December 2026. Python 3. Data: Open Food Facts ingredient lists (Open Database License).</p>

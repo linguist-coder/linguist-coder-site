@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/12/how-to-choose-terms-deepl-glossary.html",
+  "title": "How to Choose Terms for a DeepL Glossary",
+  "published": "2026-12-02",
+  "updated": "2026-12-02",
+  "tags": [
+   "translation",
+   "DeepL",
+   "automation"
+  ],
+  "raw_sha256": "8ab7f95d1c5a10d907968f66310dc4c79c19e801198db4e4157b8e695eb765d8",
+  "rewritten_sha256": "8ab7f95d1c5a10d907968f66310dc4c79c19e801198db4e4157b8e695eb765d8",
+  "raw_len": 15539,
+  "images": {},
+  "file": "src/posts/2026/12/how-to-choose-terms-deepl-glossary.html"
+ },
+ {
   "path": "/2026/12/fix-indesign-heading-numbering.html",
   "title": "How to Fix InDesign Heading Numbering That Shows 2.2.2 or 3.3",
   "published": "2026-12-01",
