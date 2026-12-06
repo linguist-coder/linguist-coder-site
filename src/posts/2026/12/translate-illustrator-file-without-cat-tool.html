@@ -1,0 +1,92 @@
+---
+title: "How to Translate a Revised Illustrator File Without a CAT Tool"
+date: 2026-12-07
+updated: 2026-12-07
+permalink: "/2026/12/translate-illustrator-file-without-cat-tool.html"
+tags: ["translation", "Illustrator", "automation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/Ef439ApIDig" target="_blank" rel="noopener">How to Translate an Illustrator File Using a Previous Translation</a></p>
+
+<p>I had a revised version of an Illustrator document to translate, the translation of the previous version, and no CAT tool. I tried two ways, from English to Japanese. Illustrator's built-in Translate, on a heading and a body frame, kept the heading's color and size but dropped the bold words, and the body text overflowed. For the whole guide, I exported the text to XLIFF. A Python script reused 57 of the 68 paragraphs from the old translation and sent 11 to DeepL. When I imported the reviewed translation, six frames overflowed. Automatic fitting fixed four.</p>
+<h2>The test document</h2>
+<p>A six-page product guide for a bicycle light: 51 stories, 68 paragraphs, 3,377 characters, with bold and colored words inside paragraphs and a small table. This is version 1.</p>
+<p>For version 2, I changed 11 paragraphs: six number changes ("10 metres" to "15 metres", "two years" to "three years"), three added phrases and two rewritten sentences. Version 2 has 3,449 characters.</p>
+<p>The old translation is version 1 translated by DeepL. I checked only its headings and the sentences with numbers in them, not the whole text.</p>
+<p>Tested with Illustrator 30.8.2 on Windows and the DeepL API Free plan, English to Japanese, in December 2026.</p>
+<h2>Illustrator's built-in Translate</h2>
+<p>In Illustrator 30.8 it is under Type &gt; Rewrite. Select a text frame, choose Rewrite, then Translate in the bar that opens, pick the language and click Generate. Illustrator offered three versions. I took the first. I tried it on two frames: a sidebar heading with its text, and a body frame.</p>
+<ul>
+<li><strong>Rewrite was unavailable when I selected both frames.</strong> It works on one frame at a time.</li>
+<li><strong>Paragraph formatting stayed.</strong> The orange 12 pt heading stayed orange and 12 pt. The body kept its bullets and tabs.</li>
+<li><strong>Formatting on single words did not.</strong> In the body frame, the bold "built-in battery" and the colored, bold "22 to 35 mm" became plain text. The heading lost its bold.</li>
+<li><strong>One font.</strong> All the Japanese, and the English words left in it ("Lumen 400", "USB-C"), came out in Kozuka Gothic Pr6N Regular.</li>
+<li><strong>The body frame overflowed.</strong> About 40 of its 242 characters did not fit.</li>
+<li><strong>The Translate option asks only for the language.</strong> There is no place for an old translation or a glossary. "Shim" became <span lang="ja">シム</span>. The term I wanted was <span lang="ja">スペーサー</span>.</li>
+</ul>
+<h2>XLIFF, the old translation and DeepL</h2>
+<p>The steps:</p>
+<ol>
+<li>Make a translation memory from the old version. Here, I exported version 1 to XLIFF, translated it, and turned the translated XLIFF into a TMX file.</li>
+<li>For Japanese, change the fonts on a copy of version 2 (see "Change the fonts before you export" below), then export that copy to XLIFF.</li>
+<li>Run a script that compares each version 2 paragraph with the memory. Exact matches go in as they are.</li>
+<li>Send the rest to the DeepL API with a glossary of eight terms.</li>
+<li>Review the translation and save your corrections in the XLIFF. Import the corrected file into the same Illustrator copy, then fit the text.</li>
+</ol>
+<p>I used Translate &amp; Fit, an Illustrator script I make and sell, for the XLIFF export, the import and the fitting. It writes each paragraph to the XLIFF with the bold and colored words marked as inline tags (<code>&lt;g id="1"&gt;built-in battery&lt;/g&gt;</code>), and puts that formatting back on import. A Python script, linked below, translated version 1, built the memory and filled the version 2 export.</p>
+<p>Of the 68 paragraphs in version 2, 57 matched the memory exactly, nine were close matches (70 to 99 percent similar) and two were new. Only those 11 went to DeepL. API usage was about 1,500 characters per run. As a check, I ran version 1 against its own memory: 68 of 68 matched.</p>
+<p><strong>If your old translation is a separate Illustrator file,</strong> step 1 is harder. Use the TMX that <code>tm</code> writes. The script reads only that simple form, so a TMX exported from another tool may not load correctly. If you have only an English file and a Japanese file, you first have to pair each paragraph with its translation and check the pairs and the inline tags. Put each checked translation in the matching target of the old version's XLIFF, then run <code>tm</code>. The script does not do the pairing.</p>
+<h2>Close matches are translated again</h2>
+<p>A CAT editor can show what changed in the source while you edit the old translation. My script sends the revised source paragraph to DeepL and gets a new translation of the whole paragraph.</p>
+<p>I ran the same version 2 source four times. In three of the nine close matches, the part I had not changed was worded differently from one run to the next. In the warranty paragraph, I changed only "two years" to "three years" in the first sentence. The second sentence, about keeping the receipt, came back in three different wordings across the four runs. In one run, DeepL reworded the second sentence of the "15 metres" paragraph, where the English had not changed.</p>
+<p>I had to read the whole paragraph again.</p>
+<p>The memory had translated "rubber" in one sentence as <span lang="ja">タイヤ</span> (tire). That sentence had no number in it, so I never checked it. I changed the first sentence of that paragraph. When DeepL translated the paragraph again, it used <span lang="ja">ゴム</span> (rubber) in the second. Every exact match brings back whatever the old translation had.</p>
+<h2>What my checks caught and missed</h2>
+<p>For each target it fills, <code>fill</code> compares the inline tags, tab count and numbers with the source.</p>
+<p><strong>Tags.</strong> All 68 paragraphs passed: the same tags in the same order as the source. One of them still had the bold in the wrong place. The source said "how to <strong>mount, charge and use</strong> your Lumen 400". In the Japanese, the bold started on a comma, covered the product name and ended before the word for "use". This was an exact match. DeepL had made the error when it translated version 1, and the memory brought it back.</p>
+<p><strong>Tabs.</strong> The bulleted lines are a bullet, a tab and the text. In the first run, four bullet lines had four spaces where the tab should be. Two came from the memory and two were new DeepL translations. The script now swaps each tab for an empty tag before sending and puts the tab back afterward, then counts the tabs. I ran the tab check on the first translation of version 1, and it flagged all four bullets. After I protected the tabs and rebuilt the memory, the next version 2 run had no tab flags.</p>
+<p><strong>Numbers.</strong> The check compares the numbers in the source and the translation, counting English number words (one to ten, twice). In its final version it flagged five paragraphs in version 2, and all five were false alarms. In these translations, "once" became 1<span lang="ja">回</span> and "a day" became 1<span lang="ja">日</span>, and the check counted the digit in each.</p>
+<p><strong>The glossary</strong> worked for its terms: "shim" was <span lang="ja">スペーサー</span>, "battery indicator" was <span lang="ja">バッテリー残量表示</span> and "travel lock" was <span lang="ja">トラベルロック</span>. "Indicator" on its own was not in the glossary and came out as <span lang="ja">インジケーター</span>, so the same indicator had two names in one guide.</p>
+<p><strong>The table</strong> has each mode name in a cell of its own. "High" became <span lang="ja">高い</span>, the adjective. "Medium" and "Low" became single characters, and "Flash" was left in English. These came from the memory. The sentence I added in version 2 came from DeepL and calls the mode <span lang="ja">「ハイ」</span>, so the table and the text on the same page no longer agreed.</p>
+<h2>What the review found</h2>
+<p>I then read the same parts of the version 2 translation that I had checked in the memory: the headings and the sentences with numbers, 45 entries. The corrections touched 17 paragraphs. My checks missed all of them:</p>
+<ul>
+<li>The mode names. I changed the four table labels to <span lang="ja">ハイ</span>, <span lang="ja">ミドル</span>, <span lang="ja">ロー</span> and <span lang="ja">点滅</span>, and used <span lang="ja">ロー</span> where the text refers to Low mode.</li>
+<li>"Mount" as an action and "mount" as the part were both <span lang="ja">マウント</span>. I used <span lang="ja">取り付け</span> for the action and kept <span lang="ja">マウント</span> for the part. Fixing this sentence also put the bold back on the right words.</li>
+<li>Stiff words for a user guide: <span lang="ja">光束</span> (luminous flux) for "beam", <span lang="ja">眩惑させる</span> for "dazzles".</li>
+<li>"About 15 metres ahead" as <span lang="ja">前方約15メートル先</span>, which says "ahead" twice.</li>
+<li><span lang="ja">電気がつかない</span> ("the electricity does not come on") as a heading, where the rest of the guide says <span lang="ja">ライト</span>.</li>
+</ul>
+<p>A terminology check could have flagged the mode names. The numbers above (57, 9, 2) are from before the review.</p>
+<h2>Change the fonts before you export</h2>
+<p>My first import went into the original English fonts, Myriad Pro and Minion Pro. They have no Japanese glyphs, so Illustrator drew the Japanese in Kozuka Gothic Regular. The bold that Translate &amp; Fit put back applied to the English characters only, and the Japanese headings and bold words came out regular.</p>
+<p>After that import, the Japanese characters I inspected all used Kozuka Gothic Regular, including the words that had been bold. Nothing in the file marked which ones they were. I did not try replacing the font at that point. When I changed the fonts before the import, Translate &amp; Fit restored the fonts saved at export, and the English fonts came back.</p>
+<p>What worked was changing the fonts in version 2 before exporting it: each English font to a Japanese font of similar weight (Noto Sans JP Regular or Bold), with Japanese line-breaking rules on. After the import, the bold and colored words were bold and colored in Japanese too. I have not checked other XLIFF tools. If yours restores fonts on import, the order matters the same way.</p>
+<h2>Overflow</h2>
+<p>After the import, six text frames had text that did not fit. Translate &amp; Fit's Fit step (tracking down to -20, width down to 95 percent, size down by up to half a point) fixed four. The page 2 body frame still hid 75 characters, and the frame below the table on page 5 hid 65. In each of them, the last paragraph was out of sight. Those two need a larger frame or shorter text, by hand.</p>
+<h2>What a CAT tool would add</h2>
+<p>The CSV lists each paragraph's score and the closest old source and translation, and the script prints the number of new paragraphs. It has no editor for working through the close matches and saving decisions as you go. I put the 17 review changes into the memory with another script. Shared memories and the range of QA checks depend on the CAT tool and how it is set up.</p>
+<h2>The script</h2>
+<p><a href="https://github.com/linguist-coder/illustrator-xliff-tm" target="_blank" rel="noopener">github.com/linguist-coder/illustrator-xliff-tm</a></p>
+<p><code>xliff_tm.py</code> has four commands. Set <code>DEEPL_AUTH_KEY</code> to your DeepL API key first.</p>
+<pre><code>python xliff_tm.py glossary glossary_en_ja.tsv --src en --tgt ja
+python xliff_tm.py mt lumen_v1.xliff lumen_v1_ja.xliff --glossary GLOSSARY_ID
+python xliff_tm.py tm lumen_v1_ja.xliff tm_en_ja.tmx
+python xliff_tm.py fill lumen_v2.xliff tm_en_ja.tmx lumen_v2_ja.xliff report_v2.csv --glossary GLOSSARY_ID
+</code></pre>
+<ul>
+<li><code>glossary</code> creates a DeepL glossary from a two-column TSV file. Copy the ID after <code>glossary_id:</code> and use it in place of <code>GLOSSARY_ID</code>. On my free plan, a second glossary was refused (error 456) until I deleted the first.</li>
+<li><code>mt</code> translates every empty target in an XLIFF 1.2 file.</li>
+<li><code>tm</code> turns a translated XLIFF into a TMX file. It does not need a DeepL key.</li>
+<li><code>fill</code> fills a new XLIFF from the TMX, sends the rest to DeepL, and writes the CSV report. Give it a fresh export, because it replaces existing targets. <code>--no-mt</code> fills only the exact matches and needs no key. Rows left empty show "-" in the check columns.</li>
+</ul>
+<p>The repository also has the TMX I used (version 1 translated by DeepL, before my review), so you can start at the revision. Two Illustrator scripts are there too. Run them from File &gt; Scripts &gt; Other Script, and each asks for a file. <code>make_v2.jsx</code> makes version 2 from the sample and saves it next to the sample. <code>ja_prep.jsx</code> changes the fonts to Noto Sans JP and saves the file it opens, so choose a copy of version 2.</p>
+<p>I tested the script only with the XLIFF that Translate &amp; Fit writes. Another tool's XLIFF 1.2 would need its own round trip test.</p>
+<h2>Limits</h2>
+<ul>
+<li>One document, one language pair.</li>
+<li>The memory came from machine translation with a partial review.</li>
+<li>I ran the full version 2 four times. That is enough to see the wording change, not to say how often it does.</li>
+<li>I tested Illustrator's Translate on two frames, not the whole document.</li>
+</ul>
+<p>The sample guide comes with Translate &amp; Fit, and the free trial does not limit it. My runs used a test build of the script: <a href="https://www.linguist-coder.com/tools/translate-fit.html">Translate &amp; Fit</a></p>
