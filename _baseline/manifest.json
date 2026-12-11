@@ -8,9 +8,9 @@
    "Illustrator",
    "automation"
   ],
-  "raw_sha256": "cbce7f877e59f58cd20bfd4de931be7910c2891c75c7074f2598fc1a521f218f",
-  "rewritten_sha256": "cbce7f877e59f58cd20bfd4de931be7910c2891c75c7074f2598fc1a521f218f",
-  "raw_len": 4872,
+  "raw_sha256": "67c0a2c1585cd2c19e554621343b86e488d0ba9d73b2bdbee817915b615591b7",
+  "rewritten_sha256": "67c0a2c1585cd2c19e554621343b86e488d0ba9d73b2bdbee817915b615591b7",
+  "raw_len": 4831,
   "images": {},
   "file": "src/posts/2026/12/relink-illustrator-renamed-images.html"
  },

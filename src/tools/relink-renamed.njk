@@ -1,0 +1,58 @@
+---
+layout: base.njk
+title: Relink Renamed for Illustrator
+permalink: /tools/relink-renamed.html
+eleventyExcludeFromCollections: true
+description: "Relink Renamed fixes missing Illustrator links after image files are renamed. Preview the matches from a find and replace rule, a CSV of old and new names, or matching first characters, then relink one document or a folder of .ai files."
+---
+<article class="page-body">
+<header class="page-header"><h1>Relink Renamed for Illustrator</h1></header>
+
+<p>Relink Renamed is a script for Adobe Illustrator. When image files are renamed, for example after a change of product codes, it finds the new file for each missing link and relinks it. You give it the rule for the new names, check the proposed paths in a CSV log, then relink the open document or save relinked copies of a folder of .ai files.</p>
+
+<ul>
+<li><a href="https://aescripts.com/relink-renamed-for-illustrator/">Relink Renamed on aescripts</a> (run from File &gt; Scripts, free trial available)</li>
+</ul>
+
+<p><iframe loading="lazy" allowfullscreen title="Relink Renamed for Illustrator, overview video" src="https://www.youtube-nocookie.com/embed/4Rv49UIQXxM"></iframe></p>
+
+<h2>What it does</h2>
+<ul>
+<li>It finds the new names in one of three ways: a find and replace rule such as <code>LM- =&gt; LUMEN-</code>, a CSV file with the old and the new file name on each row, or a number of first characters (3 or more) plus the same file extension.</li>
+<li>It looks for the renamed files in the folder where the missing file was, or anywhere inside a folder you choose.</li>
+<li>Preview only changes nothing and writes a CSV log. <code>WOULD_RELINK</code> rows show the new path for each link.</li>
+<li>If more than one file matches, the link is left as it is and marked <code>AMBIGUOUS</code> in the log, with the candidates. If no file matches, it is marked <code>NO_MATCH</code>.</li>
+<li>Folder mode saves relinked copies to an output folder with the same subfolders, and never changes the original .ai files. A document with nothing to relink is not copied. Each saved copy is opened again and its new links are checked.</li>
+<li>A <code>RELINKED</code> row means the image now links to the new file and that file exists.</li>
+</ul>
+
+<h2>What to know before you run it</h2>
+<ul>
+<li>In Current document mode the script does not save. Check the new links, then save. Closing without saving or choosing File &gt; Revert discards every change since the last save, not only the new links.</li>
+<li>The documents must be saved. The script reads the record of linked files that Illustrator writes into the document when it saves. If you added, removed or reordered images since the last save, save first.</li>
+<li>If that record is missing or fails the script's checks, the whole document is left unchanged and marked <code>MANUAL</code> in the log. Relink that document in the Links panel.</li>
+<li>Files that kept their name and only moved can be relinked by name in Illustrator. This script is for renamed files.</li>
+<li>Images inside symbols have not been tested.</li>
+</ul>
+
+<h2>Trial</h2>
+<p>The trial is a separate build. Preview is unlimited, for the open document and for a folder, so you can run your own naming rule on your own files and read the log before buying. Relinking has a per-document limit.</p>
+
+<h2>Requirements</h2>
+<ul>
+<li>Adobe Illustrator 2026 or later.</li>
+<li>Windows. macOS has not been tested, so try the free trial on your Mac before buying.</li>
+</ul>
+
+<h2>Tutorial</h2>
+<p><iframe loading="lazy" allowfullscreen title="Relink Renamed for Illustrator tutorial" src="https://www.youtube-nocookie.com/embed/6sh5wGovMI0"></iframe></p>
+
+<h2>Related articles</h2>
+<ul>
+<li><a href="/2026/12/relink-illustrator-renamed-images.html">How to Relink Illustrator Images After the Files Were Renamed</a></li>
+</ul>
+
+<h2>Custom work and support</h2>
+<p>If the tool comes close to what your job needs but stops short, I take paid work to adjust it or to write a separate script for your files. See <a href="/work-with-me.html">Work with me</a>.</p>
+<p>To report a bug or ask a question, email <a href="mailto:&#104;&#105;&#64;&#108;&#105;&#110;&#103;&#117;&#105;&#115;&#116;&#45;&#99;&#111;&#100;&#101;&#114;&#46;&#99;&#111;&#109;">&#104;&#105;&#64;&#108;&#105;&#110;&#103;&#117;&#105;&#115;&#116;&#45;&#99;&#111;&#100;&#101;&#114;&#46;&#99;&#111;&#109;</a>.</p>
+</article>
