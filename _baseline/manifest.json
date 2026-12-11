@@ -1,5 +1,20 @@
 [
  {
+  "path": "/2026/12/relink-illustrator-renamed-images.html",
+  "title": "How to Relink Illustrator Images After the Files Were Renamed",
+  "published": "2026-12-12T12:00:00.000+09:00",
+  "updated": "2026-12-12T12:00:00.000+09:00",
+  "tags": [
+   "Illustrator",
+   "automation"
+  ],
+  "raw_sha256": "cbce7f877e59f58cd20bfd4de931be7910c2891c75c7074f2598fc1a521f218f",
+  "rewritten_sha256": "cbce7f877e59f58cd20bfd4de931be7910c2891c75c7074f2598fc1a521f218f",
+  "raw_len": 4872,
+  "images": {},
+  "file": "src/posts/2026/12/relink-illustrator-renamed-images.html"
+ },
+ {
   "path": "/2026/12/translate-illustrator-file-without-cat-tool.html",
   "title": "How to Translate a Revised Illustrator File Without a CAT Tool",
   "published": "2026-12-07",

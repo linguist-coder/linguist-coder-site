@@ -1,0 +1,53 @@
+---
+title: "How to Relink Illustrator Images After the Files Were Renamed"
+date: 2026-12-12T12:00:00.000+09:00
+updated: 2026-12-12T12:00:00.000+09:00
+permalink: "/2026/12/relink-illustrator-renamed-images.html"
+tags: ["Illustrator", "automation"]
+layout: post.njk
+---
+<p>In this bike-light catalog, the product codes changed from <code>LM-</code> to <code>LUMEN-</code> and the image files were renamed to match. The Illustrator file still points to the old names, and the Links panel shows all eight images as missing.</p>
+
+<figure class="diagram" style="max-width: 360px;"><img src="/images/2026/12/relink-illustrator-renamed-images/links-before.png" alt="The Links panel shows eight missing file names starting with LM-, each with a red warning." width="720" height="1109" loading="lazy" /><img src="/images/2026/12/relink-illustrator-renamed-images/links-after.png" alt="After relinking, all eight file names start with LUMEN- and the red warnings are gone." width="720" height="1109" loading="lazy" style="margin-top: .5rem;" /><figcaption>Before: red missing-link icons beside eight <code>LM-</code> names. After relinking: eight <code>LUMEN-</code> names and no warnings.</figcaption></figure>
+
+<h2>Moved or renamed</h2>
+
+<p>A link stores the path of the file. If the file only moved and kept its name, Illustrator can relink it by name.</p>
+
+<p>For a few missing images, I use the Links panel to choose the replacement for each one. Across a set of catalogs, two file names that differ by one character are easy to mix up.</p>
+
+<h2>Write down how the names changed</h2>
+
+<p>Before relinking anything, find out how the files were renamed. It is usually one of three cases:</p>
+
+<ul>
+<li><strong>A rule.</strong> <code>LM-</code> became <code>LUMEN-</code>, or <code>_v1</code> became <code>_v2</code>. Every name changed the same way.</li>
+<li><strong>A list.</strong> Someone renamed the files from a spreadsheet of old and new names. Ask for that list. A CSV with the old name and the new name on each row is enough.</li>
+<li><strong>The start stayed the same.</strong> <code>BR0001-LOGO-old-v1.png</code> became <code>BR0001-LOGO-new-v2.png</code>. The product code at the start is kept, and the rest changed in different ways.</li>
+</ul>
+
+<p>If you rename the files yourself, save the list of old and new names when you do it. It costs nothing at that point and it is the hardest thing to rebuild later.</p>
+
+<h2>Check before you change the links</h2>
+
+<p>Put each missing name on its own spreadsheet row. For <code>LM-0618-front.png</code>, search the delivery folder for <code>LUMEN-0618-front.png</code> and record the full path beside the old name.</p>
+
+<p>Leave the link alone if you find no match or more than one. If you search the whole delivery folder, you may find <code>LUMEN-0400-front.png</code> in both <code>images</code> and <code>images/Archive</code>. Confirm which copy belongs in the catalog before you relink it.</p>
+
+<p>After relinking, look at the artwork: the front view of the 618 light should still be a front view. A file that exists can still be the wrong file.</p>
+
+<p>Keep the originals. Relink a copy, or relink the open document and check it before you save. Closing without saving, or File &gt; Revert, discards everything since the last save, not only the new links.</p>
+
+<h2>A script for this</h2>
+
+<p>I built Relink Renamed for Illustrator to find renamed files and update their links, in one document or a folder of them. It is a script I sell on aescripts.</p>
+
+<p>It finds the new names with a find and replace rule, a CSV of old and new names, or a number of first characters (3 or more) plus the same file extension. Preview leaves the artwork unchanged and writes the proposed paths to a CSV log. The script relinks an image only when it finds one match. A <code>MANUAL</code> row means a whole document needs relinking by hand.</p>
+
+<figure class="diagram" style="max-width: 520px;"><img src="/images/2026/12/relink-illustrator-renamed-images/log-ambiguous.png" alt="A Preview log row marked AMBIGUOUS, with two candidates for LUMEN-0400-front.png, one in images and one in images\Archive" width="1500" height="1290" loading="lazy" /><figcaption>The front image for the 400 light was found in both <code>images</code> and <code>images\Archive</code>, so the link is left for you to decide.</figcaption></figure>
+
+<p>Folder mode saves a copy only when it relinks an image. It keeps the subfolder structure and reopens each copy to check the new links. The originals stay untouched.</p>
+
+<p><a href="https://youtu.be/6sh5wGovMI0" target="_blank" rel="noopener">Watch the tutorial</a>. The trial lets you preview as often as you like and limits how many images you can relink per document: <a href="https://aescripts.com/relink-renamed-for-illustrator/" target="_blank" rel="noopener">Relink Renamed for Illustrator on aescripts</a></p>
+
+<p>Limits: it needs Illustrator 2026 or later and has been tested on Windows only. The documents must be saved, because the script reads the record of linked files that Illustrator writes when it saves. Images inside symbols have not been tested.</p>
