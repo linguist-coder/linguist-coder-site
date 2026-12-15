@@ -1,0 +1,91 @@
+---
+title: "Translate English into Japanese Samurai Speech (and Five Other Voices)"
+date: 2026-12-15T03:20:00.000+09:00
+updated: 2026-12-15T03:20:00.000+09:00
+permalink: "/2026/12/samurai-japanese-translator.html"
+tags: ["translation", "Japanese", "AI", "web app"]
+layout: post.njk
+---
+<p>I built a web page that turns a line of English into Japanese in a character's voice. Choose Samurai and you can see how an ordinary thank-you becomes かたじけない (<em>katajikenai</em>).</p>
+<p>Open the <a href="https://www.linguist-coder.com/tools/character-translator/">Character Translator</a>, press <strong>Translate</strong> on the sample line, then switch between <strong>Polite</strong> and <strong>Samurai</strong>. The notes under the Japanese explain what changed. The voices are a samurai, a refined young lady (ojou-sama), an old professor and a catgirl, plus plain polite and plain casual Japanese.</p>
+<p>This is an experimental project. The Samurai voice imitates how samurai talk in period dramas, anime and manga. I didn't try to recreate historical speech.</p>
+<figure><img src="/images/2026/12/samurai-japanese-translator/page-top.png" alt="The page with an English line, the six voices and the style and mood options" width="1075" height="750" loading="lazy" /></figure>
+
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/Q3w1ZlWgeKQ" target="_blank" rel="noopener">How to Talk Like a Samurai in Japanese (I Built a Translator)</a></p>
+<h2>How it works</h2>
+<p>The page does not ask an AI model to "talk like a samurai". It works in two steps.</p>
+<ol>
+<li><strong>A plain Japanese translation.</strong> By default this comes from the translator built into the browser. On Chrome and Edge on a computer, it runs on your device, so your English stays there.</li>
+<li><strong>Rules that rewrite the Japanese.</strong> The page splits the Japanese into words with kuromoji.js, finds the ending of each sentence, and rebuilds it for the chosen voice. The samurai says でござる and 拙者, the ojou-sama says ですわ and わたくし, and so on.</li>
+</ol>
+<p>The sample line, "Thanks for helping me yesterday. I will never forget it!", comes out like this in Chrome:</p>
+<ul>
+<li>Plain polite: 昨日は助けてくれてありがとうございます。それを決して忘れません！</li>
+<li>Samurai: 昨日は助けてくれて、かたじけない。それを決して忘れないでござるぞ！</li>
+</ul>
+<p>The page highlights the voice changes and explains them in English. Here it swaps ありがとう for かたじけない (an old-fashioned "thank you"), leaves out 私は because Japanese rarely says "I" as the topic, and turns 忘れません into 忘れないでござるぞ, where ぞ is a samurai's emphatic push.</p>
+<figure><img src="/images/2026/12/samurai-japanese-translator/samurai-result.png" alt="The samurai line with two highlighted changes and a note for the omitted 私は" width="1075" height="369" loading="lazy" /></figure>
+
+<h2>How I tested it</h2>
+<p>Claude, an AI model, wrote the English test lines and did the scoring. Claude first wrote 500 short lines in sets of 50. Before each set was scored, the rules were frozen, and fixes went into the next set. A major error is a line where the meaning is lost or changed, the Japanese is broken, or English is left untranslated. Awkward but correct wording did not count.</p>
+<h2>Results with the built-in translator</h2>
+<p>Across ten sets of 50 one-sentence lines, Claude marked 34 of 500 polite translations as having a major error: 6.8%.</p>
+<p>Then came two sets of 50 inputs with two or three sentences each. Claude flagged 18 of 148 sentences (12.2%) in the first and 17 of 150 (11.3%) in the second.</p>
+<p>Two errors from the short sets. Both were already in Chrome's translation before any rule ran:</p>
+<ul>
+<li>"I need some change for the parking meter." became パーキングメーターの変更が必要です, which says the parking meter needs to be changed.</li>
+<li>"The girl lost her balloon." became 少女は気球をなくした. 気球 is a large balloon, such as a hot-air balloon. A child's balloon is 風船.</li>
+</ul>
+<p>The rules then put the voice on top of the wrong meaning: 少女は気球をなくしたでござる. Both lines are fixed now, by word rules. The fixes made after the first longer set changed only two sentences in the second.</p>
+<p>The voice rules caused fewer problems than the translation. On the second longer set, Claude found no new errors from the samurai rules and two from the ojou-sama rules. In both, the speaker called their own child あの方, a respectful word for someone else.</p>
+<h2>Better drafts with your own AI key</h2>
+<p>The page has an optional field for your own API key from Anthropic (Claude), OpenAI (GPT) or Google (Gemini). With a key, the AI model writes the plain Japanese, and the same rules add the voice. I ran the second longer set again this way, with the rules frozen:</p>
+<table>
+<thead>
+<tr>
+<th>Plain translation from</th>
+<th>Major errors in final polite Japanese (150 sentences)</th>
+<th>Estimated API cost for the 50 inputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built-in translator (Chrome)</td>
+<td>17</td>
+<td>free</td>
+</tr>
+<tr>
+<td>Claude Haiku 5.5</td>
+<td>2</td>
+<td>about $0.004</td>
+</tr>
+<tr>
+<td>GPT-6 Luna</td>
+<td>1</td>
+<td>about $0.004</td>
+</tr>
+<tr>
+<td>Gemini 3.5 Flash-Lite</td>
+<td>2</td>
+<td>about $0.008</td>
+</tr>
+</tbody>
+</table>
+<p>Chrome translated one sentence at a time. The AI models got each input whole. Claude also knew where Chrome had failed, and marked four more GPT lines as borderline. I couldn't rank the three models from this run.</p>
+<p>The errors left were different for each model. GPT turned "My suitcase went to Madrid and I went to Oslo" into スーツケースはマドリードへ行き、オスロへ行きました, which reads as if the suitcase went to both cities. Gemini wrote ぼけないでください for "Stop pretending!". That can read as "don't go senile". The right word is とぼけないで.</p>
+<figure><img src="/images/2026/12/samurai-japanese-translator/key-field.png" alt="The optional key field, with a choice of Claude, GPT or Gemini" width="1075" height="292" loading="lazy" /></figure>
+
+<p>With a key, when a line needs an AI draft, your browser sends the whole English input and the key straight to the company you chose. The site hosts the page but does not pass your text or key through its own server, so I never see them. The key is kept only while the page is open, unless you tick <strong>Remember on this device</strong>, which saves it in your browser only, not on the site. Any charge depends on your plan with that company. I ran the Gemini test on the free tier. If your browser can't translate English to Japanese on the device, the page asks for a key.</p>
+<h2>What did not help</h2>
+<ul>
+<li><strong>Chrome's on-device model (Gemini Nano) as a second pass.</strong> It proposed a rewrite of each translation, and the page kept the rewrite only when a back-translation check passed. On the 500 short lines, both versions had 34 major errors: Nano fixed two and introduced two others. I compared the 46 lines where the polite output differed with the labels hidden: I preferred the rewrite 16 times, the original 13 times, and called 17 a tie. It is off.</li>
+<li><strong>An open-source translation model in the browser.</strong> Before Chrome's translator, I used Mozilla's English-to-Japanese model. With the same rules on the same 500 lines, it had 71 major errors (14.2%), about twice as many, and the model file alone is 44 MB. The public page does not include it.</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>The character voices exaggerate speech styles from manga, anime and games.</li>
+<li>The Style and Mood options change the samurai and ojou-sama wording. The old professor and the catgirl have fewer rules and turn the options off.</li>
+<li>On a computer, the built-in translator needs Chrome 138 or Edge 148 or later.</li>
+</ul>
+<h2>Which voice next?</h2>
+<p>If there's a character voice you'd like to try in Japanese, leave a comment on the YouTube video or reply to me on X (<a href="https://x.com/linguist_coder" target="_blank" rel="noopener">@linguist_coder</a>).</p>
