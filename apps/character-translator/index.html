@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character Translator: English to Japanese character voices</title>
+<meta name="description" content="Type a line in English and read it in Japanese as a samurai, a refined young lady, an old professor or a catgirl. Every change is shown and explained.">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f6f3ec;--ink:#22252b;--mute:#666a73;--card:#fff;--line:#d9d4c8;--ac:#8c2f39;--hl:#ffe3a3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;margin:0}.sub{color:var(--mute);margin:2px 0 18px}
+textarea{width:100%;min-height:74px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer}
+button.go{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+.voices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.voices button{border-radius:12px;padding:10px;text-align:left}.voices b{display:block}.voices small{color:var(--mute)}
+.voices [aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.out{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+.out h2{font-size:13px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.ja{font-size:22px;line-height:1.7;font-family:"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+.std{font-size:18px;color:var(--mute)}mark{background:var(--hl);color:inherit;border-radius:4px;padding:1px 2px}
+ul{list-style:none;margin:12px 0 0;padding:0}li{border-top:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:12px}
+li .p{font-family:"Yu Gothic UI",Meiryo,sans-serif}li .n{color:var(--mute)}
+#st{color:var(--mute);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 2px;font-size:14px}.opts label{display:flex;gap:6px;align-items:center}select{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:6px;color:var(--mute)}mark.add{background:#d8ecff}mark.gloss{background:#e2f3d8}
+details{margin-top:12px;font-size:14px}details dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:8px 0}dt{color:var(--mute)}.warn{color:var(--ac)}#aibox input[type=password]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;width:min(100%,360px)}#aibox p{margin:6px 0;color:var(--mute)}footer{color:var(--mute);font-size:13px;margin-top:26px}footer a{color:inherit}#nomt{background:#fff4e0;border:1px solid #e8c88a;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+@media(max-width:640px){.voices{grid-template-columns:1fr 1fr}li{grid-template-columns:1fr;gap:0}}
+</style></head><body><main>
+<h1>Character Translator</h1><p class="sub">Give your words a Japanese character voice. Experimental project by Linguist Coder.</p>
+<label for="in">Your line in English</label>
+<textarea id="in" maxlength="280">Thanks for helping me yesterday. I will never forget it!</textarea>
+<div class="row" id="ex"></div>
+<p id="nomt" hidden>This browser has no built-in English-to-Japanese translator. It is built into Chrome and Edge on a computer. On other browsers and on phones, add your own AI API key below to use the page.</p>
+<div class="row"><button class="go" id="go" disabled>Translate</button><span id="st" role="status">Loading the translator…</span></div>
+<div class="voices" id="vs"></div>
+<div class="opts" id="opts">
+<label>Style <select id="mode"><option value="restrained">Restrained</option><option value="strong" selected>Character-heavy</option></select></label>
+<label>Mood <select id="emo"><option value="auto" selected>From the English</option><option value="calm">Calm</option><option value="happy">Happy</option><option value="sad">Sad</option><option value="angry">Angry</option><option value="surprised">Surprised</option></select></label>
+<span id="optnote" class="n"></span></div>
+<details id="aibox"><summary>Better translation with your own AI API key (optional)</summary>
+<p>Without a key, the page uses the translator built into your browser. With a key, the AI model writes the Japanese first, and the voices are added on top. The key goes from this browser straight to the company you choose, is billed to your account, and is not sent anywhere else. A line costs well under one cent.</p>
+<div class="row"><select id="prov" aria-label="AI provider"></select><input type="password" id="key" autocomplete="off" aria-label="API key"><label><input type="checkbox" id="keep"> Remember on this device</label><button id="keyuse">Use key</button><button id="keyforget">Forget key</button></div>
+<p id="keyst"></p></details>
+<div class="out"><h2>Standard Japanese</h2><div class="ja std" lang="ja" id="std">&nbsp;</div></div>
+<div class="out"><h2 id="vn">Samurai</h2><div class="ja" lang="ja" id="res">&nbsp;</div><ul id="ch"></ul>
+<details id="how"><summary>How this line was made</summary><dl id="stages"></dl></details></div>
+<footer>Fictional speaking styles for fun. Translations can make mistakes. <span id="privacy">Your text stays in this browser.</span><br>By <a href="/">Linguist Coder</a> · <a href="licenses.html">Third-party licenses</a></footer>
+</main>
+<script src="kuromoji.js"></script><script src="phrasebook.js"></script><script src="voice.js"></script><script src="persona.js"></script><script src="nanogate.js"></script><script src="pipeline.js"></script><script src="aidraft.js"></script><script src="app.js"></script>
+</body></html>

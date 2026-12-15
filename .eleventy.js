@@ -98,6 +98,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/js": "js" });
   eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
+  // Character Translator: a static app (no templates). Kept outside src/ so Eleventy does not process its HTML.
+  eleventyConfig.addPassthroughCopy({ "apps/character-translator": "tools/character-translator" });
 
   eleventyConfig.addCollection("posts", (collectionApi) =>
     collectionApi.getFilteredByGlob("src/posts/**/*.html")

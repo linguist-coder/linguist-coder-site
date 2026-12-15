@@ -12,3 +12,11 @@
 
 /favicon.ico
   Cache-Control: public, max-age=604800
+
+# Character Translator: the page calls the AI provider the user chooses, with the user's own key.
+/tools/character-translator/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src 'self' data: https://i.ytimg.com https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+
+/tools/character-translator/dict/*
+  Cache-Control: public, max-age=2592000
