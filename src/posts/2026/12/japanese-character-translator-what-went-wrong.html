@@ -1,0 +1,98 @@
+---
+title: "What Went Wrong Building a Japanese Character Translator"
+date: 2026-12-15T17:10:00.000+09:00
+updated: 2026-12-15T17:10:00.000+09:00
+permalink: "/2026/12/japanese-character-translator-what-went-wrong.html"
+tags: ["translation", "Japanese", "AI", "web app"]
+layout: post.njk
+---
+<p>My <a href="https://www.linguist-coder.com/tools/character-translator/">Character Translator</a> turns English into Japanese in the voice of a fictional samurai, a refined young lady and a few others. The <a href="https://www.linguist-coder.com/2026/12/samurai-japanese-translator.html">first article</a> explains how it works. This one covers the four weeks before launch, mostly the parts that failed.</p>
+<p>Two AI coding agents did the building. Codex built a browser prototype and scored its own experiments. Claude built the rules version that's online, wrote its English test lines and scored the outputs. I reviewed the Japanese and made the publication decisions. The two agents used different tests, so don't compare their scores.</p>
+<h2>The first version: a small model in the browser</h2>
+<p>The plan on November 17 was a free page with no sign-up and no server cost. Codex first tried running a language model inside the visitor's browser.</p>
+<p>Codex tried two routes that day: straight from English to the character, and English to plain Japanese first. With a revised prompt, Qwen3.5 2B translated "Could you wait here for a moment?" correctly. Then the samurai rewrite changed お待ちください ("please wait") to お待たせくださいでござる, which is broken Japanese.</p>
+<p>Codex tested four small models in the browser that week, then Qwen3 4B on the CPU. With the 4B model it rewrote the same eight Japanese lines in two voices, samurai and Kansai dialect. Adding eight examples to a short prompt took the outputs with a clear voice from 3 of 16 to 9. Serious meaning errors went from 1 to 5.</p>
+<p>On November 20, Codex gave Gemma 4 12B the same eight lines and examples, in both voices. It counted no serious meaning errors in 16 rewrites, against five with Qwen.</p>
+<p>The next day a vocabulary list backfired. Given 行ってきます。夕方には帰ります ("I'm heading out. I'll be back this evening"), Gemma ended with 夕方には戻った ("I came back this evening") with all three random seeds. The list had an entry for leaving and coming home. Without that entry, the future tense survived all three times.</p>
+<p>On November 22 and 23, Codex tried the shorter list on 26 prepared Japanese lines, with one random seed. Sixteen were new to the model tests. It found no serious meaning errors in the samurai rewrites. But the weights alone were about 7 GB, and my CPU took a median of 31 seconds per rewrite. I couldn't ask visitors for that.</p>
+<p>The last browser test was on November 25, with Qwen3.5 2B again:</p>
+<table style="word-break: normal; overflow-wrap: normal;">
+<thead>
+<tr>
+<th></th>
+<th>Plain Japanese</th>
+<th>Samurai, short prompt</th>
+<th>Samurai, prompt with vocabulary and examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serious meaning errors</td>
+<td>2 of 12</td>
+<td>8 of 12</td>
+<td>10 of 12</td>
+</tr>
+<tr>
+<td>Clear samurai voice</td>
+<td>not scored</td>
+<td>0 of 12</td>
+<td>8 of 12</td>
+</tr>
+</tbody>
+</table>
+<p><em>Twelve development lines, one desktop PC, one seed, scored by Codex, which marked one further plain translation as uncertain. Both samurai prompts started from the same plain drafts.</em></p>
+<p>"I can't join the meeting today" was fine in plain Japanese. The samurai version said お先に御免, "excuse me for leaving first". "I'll deliver that letter" had already become "I'll give you that letter" in the plain draft, and the samurai rewrite made it 差し上げぬ, "I won't give it to you".</p>
+<p>On that PC the first load took 170 seconds and transferred about 1.1 GB. Codex then started the same twelve English lines with Gemini's API, using the vocabulary and examples for the samurai step. The 14th request hit a rate limit. Six lines had both translations, and a seventh had only the plain draft. That's where Codex handed over.</p>
+<h2>Replacing the second model call with rules</h2>
+<p>On November 25, Claude kept the two-step design. A Mozilla model supplied the plain draft, and rules handled the voice. On 50 new lines, Claude counted eight major errors in the translation. The rules changed the meaning of one more line: a request for permission turned into something closer to a guess.</p>
+<p>So from the first test, most of the errors were in the draft. Switching to Chrome's translator the next day helped. After that, I kept working on the rules.</p>
+<h2>Counting the wrong thing</h2>
+<p>A fictional samurai was always the aim, but the score said otherwise. By December 3 we were counting how often the rules changed words beyond the ending and "I". That rewarded old vocabulary, like 昼餉 for lunch.</p>
+<p>I dropped that target. We took out words like 昼餉 and kept でござる as the usual ending. For the strong setting, the new target was a recognizable voice marker on at least 90% of lines. One cost showed up straight away: the mild and strong samurai settings now sounded almost the same.</p>
+<p>That day we also found that our "frozen" copies of the rules still imported the live version of one file. The scores stood, because we had tested right after freezing. But an old copy could load newer voice rules if we reran it later.</p>
+<h2>The check that missed a typo</h2>
+<p>Also on December 3, Claude added a second pass by Gemini Nano, the small model built into Chrome, to make the translation sound more natural. On 100 development lines, it changed the meaning of about one in ten. So Claude built a check that translated the rewrite back into English and looked at whether questions and negatives survived.</p>
+<p>For "Congratulations on your new job!" the draft was already right: 新しい仕事おめでとう！ The check accepted 新しいお仕事をめでとうございます！ instead. Nano had turned the お of おめでとう into を, which breaks the word. The back-translation read it as "congratulations" anyway.</p>
+<h2>The tests drifted</h2>
+<p>From then on Claude tested 50 English lines at a time. Fixes went into the next round. Many of the fixes were corrections for single words and phrases.</p>
+<p>By December 9, 15 sets in a row had come in between 18% and 40% major errors. Part of that was the test. Claude had been filling the lines with British colloquial English, so we were writing fixes for "toad in the hole" (a sausage dish). With everyday English again, the next four sets came in at 10%, 14%, 10% and 10%.</p>
+<h2>280 word fixes, still about 7%</h2>
+<p>On December 10 we ran another 30 sets of 50, all different sentences. Claude wrote each batch of 500 before seeing any of that batch's translations.</p>
+<table style="word-break: normal; overflow-wrap: normal;">
+<thead>
+<tr>
+<th>Sets of 50</th>
+<th>Major errors in final polite Japanese, with Nano and rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First ten</td>
+<td>36 of 500 (7.2%)</td>
+</tr>
+<tr>
+<td>Next ten</td>
+<td>35 of 500 (7.0%)</td>
+</tr>
+<tr>
+<td>Last ten</td>
+<td>34 of 500 (6.8%)</td>
+</tr>
+</tbody>
+</table>
+<p>The correction list grew by about 280 entries in that time, to 908. New lines failed on different words.</p>
+<h2>The page wasn't running what we tested</h2>
+<p>Also on December 10, we found that the test page had fallen behind. It skipped Nano and its check. The Polite and Plain buttons bypassed the rules we'd scored, and "Standard Japanese" showed the draft before corrections.</p>
+<p>We put the page and the tests through the same code, then typed 50 lines into the page. 47 matched the saved results exactly. Nano's wording varies a little from run to run, which explained the other three.</p>
+<h2>Why I turned Nano off</h2>
+<p>For the last 500 lines, Claude ran each round's frozen rules again without Nano and compared the polite output with the results it had already scored. It counted 34 major errors each way. Nano fixed two and introduced two.</p>
+<p>I compared all 46 lines where the wording differed, with the labels hidden. For a few of them, I'd already seen which version used Nano. I preferred Nano by three votes. We'd set the bar at ten in advance, so we turned it off.</p>
+<h2>Changing the draft instead</h2>
+<p>In our first scored test of longer inputs, each two or three sentences long, Claude found major errors in 18 of 148 sentences (12.2%). We added more word fixes and extended the rules to look further back in the English input. Those changes affected none of 8,344 old lines. On the next 150 sentences, only two outputs changed, both through the rules that look back. The word fixes changed nothing.</p>
+<p>On December 13 I reran those 150 sentences with the voice rules frozen and Claude Haiku 5.5 writing the plain Japanese. Claude marked two major errors in the final polite Japanese. It had marked 17 with Chrome's drafts.</p>
+<p>The Haiku run cost about $0.004. Some of the gap may come from context: Haiku saw each whole input, and Chrome translated one sentence at a time. Claude also knew which translator it was scoring and where Chrome had failed. GPT and Gemini models landed in the same range two days later, and the page now offers all three if you bring your own API key.</p>
+<p>That option also covers browsers without a translator. In the one built into the Claude desktop app, <code>Translator.availability()</code> never returned, so the page waits five seconds and then asks for a key.</p>
+<h2>What I'd check first next time</h2>
+<p>On November 26, on the same 50 lines, Claude counted eight major translation errors with Mozilla and two with Chrome. I wish I'd tried another source for the draft before we added hundreds of word fixes.</p>
+<p>If you're adding a tone or style on top of machine translation, score the plain draft by itself before you touch the style. If new lines keep failing at the same rate after a few rounds of fixes, look one step earlier.</p>
+<p>You can <a href="https://www.linguist-coder.com/tools/character-translator/">try a line here</a>.</p>

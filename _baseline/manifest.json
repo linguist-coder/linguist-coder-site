@@ -1,5 +1,22 @@
 [
  {
+  "path": "/2026/12/japanese-character-translator-what-went-wrong.html",
+  "title": "What Went Wrong Building a Japanese Character Translator",
+  "published": "2026-12-15T17:10:00.000+09:00",
+  "updated": "2026-12-15T17:10:00.000+09:00",
+  "tags": [
+   "translation",
+   "Japanese",
+   "AI",
+   "web app"
+  ],
+  "raw_sha256": "24ec93cd806c195028aa72f6c84a61d799c2c34baed890f2b90a908037890c83",
+  "rewritten_sha256": "24ec93cd806c195028aa72f6c84a61d799c2c34baed890f2b90a908037890c83",
+  "raw_len": 9695,
+  "images": {},
+  "file": "src/posts/2026/12/japanese-character-translator-what-went-wrong.html"
+ },
+ {
   "path": "/2026/12/samurai-japanese-translator.html",
   "title": "Translate English into Japanese Samurai Speech (and Five Other Voices)",
   "published": "2026-12-15T12:20:00.000+09:00",
@@ -10,9 +27,9 @@
    "AI",
    "web app"
   ],
-  "raw_sha256": "03ed29b1e1a94dfc31c5e53cb1cedf3964af0bfd150b15898a3936d29d6dc788",
-  "rewritten_sha256": "03ed29b1e1a94dfc31c5e53cb1cedf3964af0bfd150b15898a3936d29d6dc788",
-  "raw_len": 7621,
+  "raw_sha256": "43d7638799712a0e237a80e5a93070c93ef6d0ab7fb43bf7a3f7498ba14700ce",
+  "rewritten_sha256": "43d7638799712a0e237a80e5a93070c93ef6d0ab7fb43bf7a3f7498ba14700ce",
+  "raw_len": 7824,
   "images": {},
   "file": "src/posts/2026/12/samurai-japanese-translator.html"
  },

@@ -81,6 +81,7 @@ layout: post.njk
 <li><strong>Chrome's on-device model (Gemini Nano) as a second pass.</strong> It proposed a rewrite of each translation, and the page kept the rewrite only when a back-translation check passed. On the 500 short lines, both versions had 34 major errors: Nano fixed two and introduced two others. I compared the 46 lines where the polite output differed with the labels hidden: I preferred the rewrite 16 times, the original 13 times, and called 17 a tie. It is off.</li>
 <li><strong>An open-source translation model in the browser.</strong> Before Chrome's translator, I used Mozilla's English-to-Japanese model. With the same rules on the same 500 lines, it had 71 major errors (14.2%), about twice as many, and the model file alone is 44 MB. The public page does not include it.</li>
 </ul>
+<p>The failures along the way are in <a href="https://www.linguist-coder.com/2026/12/japanese-character-translator-what-went-wrong.html">What Went Wrong Building a Japanese Character Translator</a>.</p>
 <h2>Limits</h2>
 <ul>
 <li>The character voices exaggerate speech styles from manga, anime and games.</li>
