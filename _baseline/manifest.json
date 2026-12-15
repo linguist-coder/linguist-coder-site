@@ -1,5 +1,22 @@
 [
  {
+  "path": "/2026/12/samurai-japanese-translator.html",
+  "title": "Translate English into Japanese Samurai Speech (and Five Other Voices)",
+  "published": "2026-12-15T12:20:00.000+09:00",
+  "updated": "2026-12-15T12:20:00.000+09:00",
+  "tags": [
+   "translation",
+   "Japanese",
+   "AI",
+   "web app"
+  ],
+  "raw_sha256": "03ed29b1e1a94dfc31c5e53cb1cedf3964af0bfd150b15898a3936d29d6dc788",
+  "rewritten_sha256": "03ed29b1e1a94dfc31c5e53cb1cedf3964af0bfd150b15898a3936d29d6dc788",
+  "raw_len": 7621,
+  "images": {},
+  "file": "src/posts/2026/12/samurai-japanese-translator.html"
+ },
+ {
   "path": "/2026/12/relink-illustrator-renamed-images.html",
   "title": "How to Relink Illustrator Images After the Files Were Renamed",
   "published": "2026-12-12T12:00:00.000+09:00",
