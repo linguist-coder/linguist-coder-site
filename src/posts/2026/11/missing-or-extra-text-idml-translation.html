@@ -1,7 +1,7 @@
 ---
 title: "Missing or Extra Text When You Import IDML for Translation"
 date: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-17T17:30:00.000+09:00
 permalink: "/2026/11/missing-or-extra-text-idml-translation.html"
 tags: ["IDML", "InDesign", "translation"]
 layout: post.njk
@@ -35,6 +35,10 @@ T4_hidden_condition.idml: 1 item(s)
   [hidden text] Stories/Story_ue1.xml: conditions in this block: Internal
       &quot;INDIA hidden condition text.&quot;
 </code></pre>
+<p><strong>Update, December 2026:</strong> The checker is now also a free plugin for Claude Code. Claude runs the script and explains what to decide about each item. Type this in Claude Code:</p>
+<pre><code>/plugin install idml-translation-precheck --marketplace linguist-coder/idml-precheck
+</code></pre>
+<p>The report quotes text from your file, so Claude sees those quotes.</p>
 <h2>1. Tracked changes that were never accepted</h2>
 <p>Turning Track Changes off does not accept the changes. In the IDML file they stay as <code>&lt;Change&gt;</code> elements inside the story, and a deleted passage is still there in full:</p>
 <pre><code>&lt;Content&gt;ALPHA baseline text for T1. &lt;/Content&gt;

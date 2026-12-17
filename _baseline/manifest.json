@@ -149,15 +149,15 @@
   "path": "/2026/11/missing-or-extra-text-idml-translation.html",
   "title": "Missing or Extra Text When You Import IDML for Translation",
   "published": "2026-11-25",
-  "updated": "2026-11-25",
+  "updated": "2026-12-17T17:30:00.000+09:00",
   "tags": [
    "IDML",
    "InDesign",
    "translation"
   ],
-  "raw_sha256": "617de6fcee699acd625981ccb085ec425aee232bc374d177a6957f04b67512f5",
-  "rewritten_sha256": "617de6fcee699acd625981ccb085ec425aee232bc374d177a6957f04b67512f5",
-  "raw_len": 30037,
+  "raw_sha256": "706348c9dca89494a777f844c7d6574cabde3e2e9b582bf73a9b63cc8710489d",
+  "rewritten_sha256": "706348c9dca89494a777f844c7d6574cabde3e2e9b582bf73a9b63cc8710489d",
+  "raw_len": 30418,
   "images": {},
   "file": "src/posts/2026/11/missing-or-extra-text-idml-translation.html"
  },
