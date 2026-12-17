@@ -1,5 +1,22 @@
 [
  {
+  "path": "/2026/12/connect-claude-to-indesign-word-styles.html",
+  "title": "How to Connect Claude to InDesign and Apply Your Template's Styles to a Word File",
+  "published": "2026-12-17T10:47:00.000+09:00",
+  "updated": "2026-12-17T10:47:00.000+09:00",
+  "tags": [
+   "InDesign",
+   "Word",
+   "AI",
+   "automation"
+  ],
+  "raw_sha256": "5bbcc4f4b2a151538f430b69e04de875e3a8445b49c364fc3d35e1b8622b4b9b",
+  "rewritten_sha256": "5bbcc4f4b2a151538f430b69e04de875e3a8445b49c364fc3d35e1b8622b4b9b",
+  "raw_len": 11963,
+  "images": {},
+  "file": "src/posts/2026/12/connect-claude-to-indesign-word-styles.html"
+ },
+ {
   "path": "/2026/12/japanese-character-translator-what-went-wrong.html",
   "title": "What Went Wrong Building a Japanese Character Translator",
   "published": "2026-12-15T17:10:00.000+09:00",

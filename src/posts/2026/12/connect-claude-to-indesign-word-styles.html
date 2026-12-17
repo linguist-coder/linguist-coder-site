@@ -1,0 +1,146 @@
+---
+title: "How to Connect Claude to InDesign and Apply Your Template's Styles to a Word File"
+date: 2026-12-17T10:47:00.000+09:00
+updated: 2026-12-17T10:47:00.000+09:00
+permalink: "/2026/12/connect-claude-to-indesign-word-styles.html"
+tags: ["InDesign", "Word", "AI", "automation"]
+layout: post.njk
+---
+<p>A Word manuscript arrives with headings made from bold Normal text, bullets typed by hand, and style names like <code>Heading1</code> and <code>Body Copy</code>. Your InDesign template has its own styles, and someone has to match them up paragraph by paragraph.</p>
+
+<p>In <a href="/2026/11/indesign-auto-style-word-test.html">my test</a>, InDesign's Auto Style sorted messy text into headings, body paragraphs and lists. None of the paragraphs used my template's original styles. So I built a small agent that lets Claude do it. The code is now on <a href="https://github.com/linguist-coder/indesign-word-style-agent" target="_blank" rel="noopener">GitHub</a>. This article shows how to run it on your own PC and what to check afterward. You don't need to write code, but you will type a few commands.</p>
+
+<h2>What it does</h2>
+
+<figure class="diagram"><img src="/images/2026/12/connect-claude-to-indesign-word-styles/before-after.png" alt="Two InDesign pages of the same lamp guide. Left: serif text as it came from Word, with one list item starting with a typed dash. Right: the same text in the template fonts, with matching bullets and numbers." width="2450" height="1714" loading="lazy"><figcaption>Page 1 right after placing the Word file (left) and after Claude applied the template styles (right).</figcaption></figure>
+
+
+<p>The left page is a 25-paragraph Word file placed in a template. It may look tidy, but every paragraph still has a style that came from Word: <code>Normal</code>, <code>Heading1</code>, <code>H2</code>, <code>Title 1</code>, <code>Body Copy</code> or <code>List Bullet</code>. The dash before "USB-C power adapter" is a typed character. "Troubleshooting" is plain Normal text at 16 pt.</p>
+
+<p>On the right, all 25 paragraphs use the five paragraph styles I defined in the template. The agent removed the typed bullets and numbers, because the template's list styles add their own. It kept the bold on the warning about the adapter.</p>
+
+<p>It also writes a list of the paragraphs it wants a person to check. This is one entry:</p>
+
+<pre><code>24. Troubleshooting
+   Style: Heading
+   Reason: Troubleshooting is plain 16pt Normal text, no heading style;
+   treated as a section heading (Heading), could be body Paragraph.
+</code></pre>
+
+<h2>Before you start</h2>
+
+<p>You need a Windows PC with InDesign, <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">Python 3.12</a>, and <a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Claude Code</a>, signed in. Claude Code needs a paid Claude plan that includes it, or API credit. If you use the <a href="https://docs.python.org/3/using/windows.html" target="_blank" rel="noopener">Python install manager</a>, run <code>pymanager install 3.12</code> in PowerShell. I ran this example in InDesign 2027. It does not run on a Mac.</p>
+
+<p><strong>Claude receives the manuscript text and information about your template's styles. By default it also receives images of the InDesign pages, including anything else visible on them.</strong> Add <code>--no-images</code> to the command to leave out the images. The text still goes to Claude. The output folder keeps a copy of the text and the session too, so keep it private. If your client does not allow this, do not use it on their manuscript.</p>
+
+<p>The agent checks InDesign's Word import settings and stops if they would get in the way. Set them once:</p>
+
+<ol>
+<li>Open a blank InDesign document and choose <strong>File &gt; Place</strong>.</li>
+<li>Turn on <strong>Show Import Options</strong>, pick any Word file and click <strong>Open</strong>.</li>
+<li>Select <strong>Preserve Styles and Formatting from Text and Tables</strong>.</li>
+<li>Clear <strong>Convert Bullets &amp; Numbers to Text</strong>.</li>
+<li>Select <strong>Import Styles Automatically</strong>, and set both Paragraph and Character Style Conflicts to <strong>Use InDesign Style Definition</strong>.</li>
+<li>Place the text, then close the document without saving.</li>
+</ol>
+
+<figure class="diagram native"><img src="/images/2026/12/connect-claude-to-indesign-word-styles/word-import-options.png" alt="InDesign Word Import Options with Preserve Styles and Formatting selected, Convert Bullets and Numbers to Text cleared, Import Styles Automatically selected and both conflict menus set to Use InDesign Style Definition." width="743" height="875" loading="lazy"><figcaption>Word import settings for the sample. Only the settings listed above matter here.</figcaption></figure>
+
+
+<p>If the agent reports that your template links Word files, open a copy of the template, choose <strong>Edit &gt; Preferences &gt; File Handling</strong>, clear <strong>Create Links When Placing Text and Spreadsheet Files</strong>, and save the copy. Use that copy for the next run.</p>
+
+<h2>Run the example</h2>
+
+<p>On the <a href="https://github.com/linguist-coder/indesign-word-style-agent" target="_blank" rel="noopener">GitHub page</a>, click <strong>Code &gt; Download ZIP</strong> and extract the file. Open the folder that contains <code>run.py</code>. Click the address bar in File Explorer, type <code>powershell</code> and press Enter.</p>
+
+<p>Check that Python and Claude Code are ready. The last command should say you are signed in. If not, run <code>claude auth login</code>.</p>
+
+<pre><code>py -3.12 --version
+claude --version
+claude auth status --text
+</code></pre>
+
+<p>Then run these one at a time. If one reports an error, stop there.</p>
+
+<pre><code>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py --template examples\lamp-guide\template.idml --word examples\lamp-guide\lamp_guide_messy.docx --out runs\lamp
+</code></pre>
+
+<p>InDesign opens a copy of the template and the agent works in it. Leave the window alone until the command finishes. On my PC it took 27 seconds. It uses your Claude plan or API credit, and at API prices this run was about $0.15.</p>
+
+<h2>Check the result</h2>
+
+<p>Open <code>run.indd</code> and <code>review.txt</code> from the folder <code>runs\lamp</code>. In InDesign, choose <strong>Window &gt; Type &amp; Tables &gt; Conditional Text</strong> and set Indicators to Show. The flagged paragraphs have a condition called Style Review. In this example, a blue wavy line appears under each one. Zoom in if you can't see it.</p>
+
+<figure class="diagram native"><img src="/images/2026/12/connect-claude-to-indesign-word-styles/conditional-text.png" alt="An InDesign page with a blue wavy line under the bold warning about the adapter, next to the Conditional Text panel with the Style Review condition and Indicators set to Show." width="970" height="505" loading="lazy"><figcaption>The flagged warning and the Conditional Text panel.</figcaption></figure>
+
+
+<p>In the example it flagged three paragraphs:</p>
+
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">Paragraph</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">Why it was flagged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">Model R4 Desk Lamp: User Guide</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">The template has no title style</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">Do not connect the adapter…</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">All bold, and the template has no warning style</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">Troubleshooting</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">Plain text that looks like a heading</td>
+</tr>
+</tbody>
+</table>
+
+<p>All three matched my answer key. I still had a layout problem: "Troubleshooting" ended up at the bottom of page 1, with its text on page 2.</p>
+
+<p>Look beyond the flags, too. In my larger test the most common mistake was a whole set of headings one level too low, with no flag. Check the heading levels through the whole document, the first number of each numbered list, and any bold or italic that carries meaning.</p>
+
+<p>When you are done, select Style Review in the Conditional Text panel and click the trash icon. If your template has other conditions, InDesign asks what to replace it with. Choose <strong>[None]</strong>. The marks go away and the text stays. Don't click the eye icon to get rid of the marks. That hides the flagged text itself.</p>
+
+<h2>Use your own files</h2>
+
+<p>Change the two file paths and the output folder in the last command. Put quotation marks around a path that contains spaces.</p>
+
+<ul>
+<li>The template can be <code>.indd</code> or <code>.idml</code>, and its first page should be empty. The agent places the text at the top left margin and adds pages. It does not fill an existing layout.</li>
+<li>Use a new output folder every time, such as <code>runs\job2</code>, also after a failed run.</li>
+<li>Your template and Word file are not changed.</li>
+</ul>
+
+<p>Use a simple Word manuscript. The agent checks the main document for tables, footnotes, endnotes, text boxes, images, symbols from fonts such as Wingdings, and tracked changes, and stops if it finds any. It ignores headers, footers and comments. Accept or reject tracked changes in a copy first.</p>
+
+<p>After placing the file, it compares the text it read from Word with InDesign's text. It allows straight quotes to become typographic quotes. Other differences stop the run. That check found something I didn't expect: InDesign 22.0 dropped Word's nonbreaking hyphen, so <code>USB‑C</code> became <code>USBC</code>.</p>
+
+<h2>Tell it about your template</h2>
+
+<p>Claude uses each style's name and settings to work out where it belongs. You can save it some guesswork. The instructions are in <code>skill/SKILL.md</code>, in plain English, and you can edit them in Notepad. I added this at the end:</p>
+
+<pre><code>## This template
+
+- It has no title style. The document title uses Heading. Do not flag it for that.
+- Keep a short warning that is bold all the way through in Paragraph, with local bold. This is an exception to the rule about flagging local emphasis.
+</code></pre>
+
+<p>With those instructions, Claude stopped flagging the title and the warning. It flagged "Using the Lamp" instead, which it had passed before. That left two flags in this run. Flags can change from run to run, so don't expect the same list twice.</p>
+
+<p>This is also the place to explain two styles that are easy to mix up, such as two kinds of note.</p>
+
+<h2>How far to trust it</h2>
+
+<p>The lamp file is an easy case. It is short, and I used it while I was building the agent.</p>
+
+<p>In <a href="/2026/11/ai-agent-word-styles-indesign-template.html">the test on 208 new paragraphs</a>, the version with page images left a median of 3 wrong styles without a flag, and one of its three runs left 14. Twelve passages needed a character style, and the three runs got 10, 6 and 6 of them right. It did not pass the limits I had set. I have changed the code since then, mostly to make it stop when something looks wrong, and I have not repeated that test.</p>
+
+<p>If your Word files already use consistent styles, you do not need this. Map them once with <strong>Customize Style Import</strong> in InDesign's Word import options and save the preset.</p>
+
+<p>The code is free under the MIT license: <a href="https://github.com/linguist-coder/indesign-word-style-agent" target="_blank" rel="noopener">indesign-word-style-agent on GitHub</a>.</p>
