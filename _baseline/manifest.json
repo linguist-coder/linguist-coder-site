@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/12/claude-indesign-layout-test.html",
+  "title": "Claude and InDesign: What to Prepare Before It Lays Out a Page",
+  "published": "2026-12-17T12:40:00.000+09:00",
+  "updated": "2026-12-17T12:40:00.000+09:00",
+  "tags": [
+   "InDesign",
+   "AI",
+   "automation"
+  ],
+  "raw_sha256": "3922bb83c6b3ebf450253d13f0ae050dc81114f4630cde7401a81773ad0134c4",
+  "rewritten_sha256": "3922bb83c6b3ebf450253d13f0ae050dc81114f4630cde7401a81773ad0134c4",
+  "raw_len": 12264,
+  "images": {},
+  "file": "src/posts/2026/12/claude-indesign-layout-test.html"
+ },
+ {
   "path": "/2026/12/connect-claude-to-indesign-word-styles.html",
   "title": "How to Connect Claude to InDesign and Apply Your Template's Styles to a Word File",
   "published": "2026-12-17T10:47:00.000+09:00",

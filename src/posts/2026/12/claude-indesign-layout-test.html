@@ -1,0 +1,141 @@
+---
+title: "Claude and InDesign: What to Prepare Before It Lays Out a Page"
+date: 2026-12-17T12:40:00.000+09:00
+updated: 2026-12-17T12:40:00.000+09:00
+permalink: "/2026/12/claude-indesign-layout-test.html"
+tags: ["InDesign", "AI", "automation"]
+layout: post.njk
+---
+<p>Claude can lay out a page in InDesign by writing and running scripts. The result can look fine and still be a nuisance to edit if the formatting was done by hand. I wanted to know what to give it beforehand, so I had it build the same catalog spread 15 times and changed only the material it got. Then I fixed my rules and ran it three more times.</p>
+
+<p>Written measurements alone got the text and the positions right. With a template, Claude also used the right paragraph styles every time. My first set of written rules made the sale price harder to spot. I fixed that by adding a character style and saying when to use it.</p>
+
+<figure class="diagram"><img src="/images/2026/12/claude-indesign-layout-test/fig1-prices.png" alt="The same lamp from two runs. Left, template only: $58.00 is grey and crossed out, with $44.00 in green beside it. Right, template and written rules: $58.00 and $44.00 are both bold green, one under the other." width="1600" height="587" loading="lazy"><figcaption>The same product from two runs.</figcaption></figure>
+
+
+<h2>The test</h2>
+
+<p>The spread has six invented desk products, three to a page. Each product has space for a picture, a name, a code, a description, a price and a small table. Four of them are awkward on purpose: one name runs to two lines, one description is much longer than the others, one product has no picture, and one has a sale price. I did not mention any of that in the request.</p>
+
+<p>Claude worked through three tools on my Windows PC: read the document, run a script, look at a page. (I used the same kind of connection in <a href="/2026/12/connect-claude-to-indesign-word-styles.html">my Word-to-InDesign agent</a>.) The request was identical every time and described where everything goes. On top of it, Claude got one of these:</p>
+
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;"></th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">What Claude got</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">A</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">An empty document and a page of written measurements, fonts and colors</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">B</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">A template with styles, colors, a parent page and guides</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">C</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">The template, with a finished spread from the same catalog that it could copy from</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">D</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">The template and a page of written rules: which style goes where, the positions, what not to do</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">E</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left; overflow-wrap: normal;">The template, the finished spread and the rules</td>
+</tr>
+</tbody>
+</table>
+
+<p>I ran each version three times with Claude Sonnet 5.5 in InDesign 2027, in an order drawn at random. Then scripts checked the text, the pictures, the positions and the formatting in each file. They also changed the paragraph style used for prices to see which prices followed, and replaced the English with German. Anything I could not count, I looked at.</p>
+
+<h2>What worked every time</h2>
+
+<p>In all 15 files, every word matched and stayed editable. Every picture sat next to its own product. Nothing was cut off or overlapping, and the frames started within half a millimeter of where I wanted them. In the 12 files made from the template, every paragraph had the right style.</p>
+
+<p>I had expected B to be messy. It wasn't. In each run Claude added one character style, for the crossed-out old price, and in one it colored the empty picture frame by hand. That was all my scripts found.</p>
+
+<p>Then the price style got a new size and color. In D and E, all six regular prices followed. In A, B and C, five did. The sixth was the crossed-out price, which kept the grey of its own character style, as it should.</p>
+
+<p>This is a simple page, though. It has a regular grid, my request was specific, and the template had a guide at every edge I measured.</p>
+
+<h2>The rules made one thing worse</h2>
+
+<p>My rules said not to add styles and not to format anything by hand. In all six runs with these rules, Claude added no styles, and my scripts found no formatting overrides.</p>
+
+<p>The template has one Price style and nothing for a sale. Without the rules, Claude crossed out $58.00 and put $44.00 beside it. With the rules, it set both prices in the same style, one under the other.</p>
+
+<p>This is from one of the reports:</p>
+
+<blockquote>
+<p>As it stands, a reader can't tell which price applies.</p>
+</blockquote>
+
+<p>All six reports said something like it. Claude followed my instruction to use the closest style and report the problem. It also put the two prices in separate paragraphs, although I had asked for one. The gap was mine: I had banned improvising without checking what the template was missing.</p>
+
+<h2>What the sample showed</h2>
+
+<figure class="diagram"><img src="/images/2026/12/claude-indesign-layout-test/fig2-tables.png" alt="The same four-row specification table twice. The rows on the right, made with the sample spread, are taller." width="1600" height="265" loading="lazy"><figcaption>The same table without and with the sample spread (runs B3 and C3).</figcaption></figure>
+
+
+<p>In C and E the tables match the finished spread. In B and D the rows came out at about 4 mm instead of 5.5. I had set that minimum height on the rows themselves. InDesign's table and cell styles have no setting for it, and I hadn't written it in the rules either. It existed only in the sample.</p>
+
+<p>I saw a similar pattern in the width of the label column. It was in the rules and in the sample, and those runs all used 35 mm. With the template alone I got 36, 35 and 30.</p>
+
+<p>I only noticed these by looking at pages. I began recording table height after a practice round and column width after the 15 runs, and neither counted as an error.</p>
+
+<h2>The mistake my checks missed</h2>
+
+<figure class="diagram"><img src="/images/2026/12/claude-indesign-layout-test/fig3-outlines.png" alt="The lamp from runs A1 and A2. In A1 the text frame and the table frame have thin black outlines. A2 has none." width="1600" height="422" loading="lazy"><figcaption>The same product in two runs from written measurements.</figcaption></figure>
+
+
+<p>In run A1, all 13 text frames on the spread have a black outline. Claude had made its own object styles, and they came with a 1 pt black stroke that nobody asked for. It looked at images of both pages before it finished. The outlines are plain to see in them. Its report doesn't mention them.</p>
+
+<p>My scripts passed that file too. They checked whether each frame matched its style, and here the outline was part of the style. I only saw it when I put all the pages side by side.</p>
+
+<figure class="diagram"><img src="/images/2026/12/claude-indesign-layout-test/fig4-all-runs.png" alt="Fifteen small catalog pages in three rows of five. They look almost the same. The text frames on the top left page have black outlines." width="1600" height="1410" loading="lazy"><figcaption>The right-hand page from all 15 runs. The outlined one is at the top left.</figcaption></figure>
+
+
+<p>It happened once, in a run without the template.</p>
+
+<h2>Then I put in the German</h2>
+
+<figure class="diagram"><img src="/images/2026/12/claude-indesign-layout-test/fig5-german.png" alt="The tape dispenser in English and German. The English text ends with the price, $17.00. The German text fills the frame and the price is missing." width="1600" height="587" loading="lazy"><figcaption>The long description in English and German (run D1).</figcaption></figure>
+
+
+<p>I replaced the text with a German version. It was good enough to test the length; no native speaker has checked it. In every file the same product overflowed, the one with the long description, and nothing else did. Its price disappears from the page. I had made the text that tight on purpose: the same spot overflowed in a reference spread I had built with the styles alone. My script replaced each bold phrase separately to preserve its formatting. In every file, the first and last characters of all six German phrases were still bold.</p>
+
+<p>In 14 of the 15 reports, Claude had already flagged that product as a concern for translation, because the text nearly filled its frame. The request had told it the text would be translated.</p>
+
+<h2>I fixed the rules and ran it again</h2>
+
+<figure class="diagram"><img src="/images/2026/12/claude-indesign-layout-test/fig6-revised.png" alt="The lamp with the first rules, where both prices look alike, and with the revised rules, where the old price is grey and crossed out. The table rows on the right are taller." width="1600" height="587" loading="lazy"><figcaption>The same product with the first and the revised rules (runs D1 and F1).</figcaption></figure>
+
+
+<p>I added one character style to the template, for an old price. In the rules I wrote how to set two prices, what to do when a picture is missing, and the 5.5 mm row height. Then I ran it three more times without the sample.</p>
+
+<p>The prices were right in all three runs, and so were the table rows. Claude added no styles.</p>
+
+<p>One of the three had a new mistake. Claude made the picture frames 53.3 mm wide instead of 56.7. That cropped the pictures and moved the product text about 3 mm to the left. The columns were set up in the template, and the report said everything was on the three-column grid. My scripts flagged all six products as out of position. At normal size I could easily have missed it.</p>
+
+<h2>What I would prepare</h2>
+
+<ol>
+<li><strong>A template with styles for the exceptions.</strong> Look through your real content first. Sale prices, missing pictures, a "new" label, a product with no specifications: give each one a style, or write down what to do.</li>
+<li><strong>One finished page from the same job.</strong> It shows the things that InDesign doesn't store in a style. If you have no such page, measure them and put them in the rules.</li>
+<li><strong>Short rules, after the first two.</strong> Say which style goes where and what is off limits. Write down where each column starts. I left that out. If you forbid new styles, the template has to cover everything.</li>
+<li><strong>A request to flag anything uncertain.</strong> Mine ended with "anything you could not do or were not sure about". The missing picture, the two prices and the tight frame all came back that way.</li>
+</ol>
+
+<p>Then check the result yourself. Compare frame positions with a page you trust, and look at the pages next to each other. I haven't tested this list as a whole.</p>
+
+<h2>What this doesn't show</h2>
+
+<p>Three runs per version showed me some ways this spread can go wrong. They say little about how often that would happen on another job. I tested one model, one small catalog spread and one request. A page that needs design decisions would be a different test, and so would a 200-page catalog.</p>
+
+<p>The runs took between 31 and 72 seconds each. At API prices all 18 together cost $2.94.</p>
+
+<p>The template, the request, the rules, all 18 reports and the scripts are on GitHub: <a target="_blank" rel="noopener" href="https://github.com/linguist-coder/indesign-ai-layout-test">indesign-ai-layout-test</a>.</p>
