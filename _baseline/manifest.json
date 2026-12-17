@@ -10,9 +10,9 @@
    "AI",
    "automation"
   ],
-  "raw_sha256": "5bbcc4f4b2a151538f430b69e04de875e3a8445b49c364fc3d35e1b8622b4b9b",
-  "rewritten_sha256": "5bbcc4f4b2a151538f430b69e04de875e3a8445b49c364fc3d35e1b8622b4b9b",
-  "raw_len": 11963,
+  "raw_sha256": "db5a2848d5753be881c775b39fb039c97e9e0935e1c2f512cb37715bb6f79be2",
+  "rewritten_sha256": "db5a2848d5753be881c775b39fb039c97e9e0935e1c2f512cb37715bb6f79be2",
+  "raw_len": 12170,
   "images": {},
   "file": "src/posts/2026/12/connect-claude-to-indesign-word-styles.html"
  },
