@@ -1,7 +1,7 @@
 ---
 title: "How to Fix InDesign Heading Numbering That Shows 2.2.2 or 3.3"
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-19
 permalink: "/2026/12/fix-indesign-heading-numbering.html"
 tags: ["InDesign", "ExtendScript", "automation"]
 layout: post.njk
@@ -134,9 +134,9 @@ layout: post.njk
 <p>Download: <a href="https://github.com/linguist-coder/indesign-numbering-check" target="_blank" rel="noopener">CheckNumbering.jsx on GitHub</a>. Put CheckNumbering.jsx in your Scripts panel folder, open the document you want to check, and double-click the script in the Scripts panel.</p>
 <p>For the setup at the top of this post, the report was:</p>
 <pre><code>Style settings (3):
-Head1: the Number field contains ^# 2 times. Each of those positions shows this level's number. Use ^1.^2.
+Head1: the Number field contains ^# 2 times. Each of those positions shows this level's number. Change the field to "^1.^2^t" (without the quotes).
 Head1: does not restart after a higher level, so numbers keep counting into the next chapter.
-Head2: the Number field contains ^# 3 times. Each of those positions shows this level's number. Use ^1.^2.^3.
+Head2: the Number field contains ^# 3 times. Each of those positions shows this level's number. Change the field to "^1.^2.^3^t" (without the quotes).
 
 Numbered paragraph styles (3):
 Title: list Heads, level 1, ^#[tab], restart -
@@ -144,6 +144,7 @@ Head1: list Heads, level 2, ^#.^#[tab], restart off
 Head2: list Heads, level 3, ^#.^#.^#[tab], restart after level 2
 </code></pre>
 <figure class="diagram native"><img src="/images/2026/12/fix-indesign-heading-numbering/alert.png" alt="InDesign Script Alert listing three style settings for Head1 and Head2, then the three numbered paragraph styles." width="612" height="476" loading="lazy"><figcaption>The same report in InDesign.</figcaption></figure>
+<p>The screenshot shows the first version of the script, which ended the suggestion with <code>Use ^1.^2.</code> The period at the end was easy to type into the field, so since December 19, 2026 the script quotes the whole field, tab included.</p>
 
 <p>Warnings come first, then every numbered style with its settings. The alert shows the first 20 lines of a long report, and a final line tells you how many more there are. Fix the first warnings and run it again.</p>
 <p>The report includes numbered steps, figure captions and unused styles. Check the style name before you change a restart setting. It does not catch every mistake. For example, a subsection style in the wrong list passes if that list also has level 1 and level 2 styles.</p>

@@ -117,15 +117,15 @@
   "path": "/2026/12/fix-indesign-heading-numbering.html",
   "title": "How to Fix InDesign Heading Numbering That Shows 2.2.2 or 3.3",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-19",
   "tags": [
    "InDesign",
    "ExtendScript",
    "automation"
   ],
-  "raw_sha256": "ea4f5cd9e73592400b4de540b2bb523e2857a4642284dbced7cf810fa338e167",
-  "rewritten_sha256": "ea4f5cd9e73592400b4de540b2bb523e2857a4642284dbced7cf810fa338e167",
-  "raw_len": 15537,
+  "raw_sha256": "26bce64e6b513240aa979693edadc0768f9fd557dd0898bb5fdd2a7fc08b4bc1",
+  "rewritten_sha256": "26bce64e6b513240aa979693edadc0768f9fd557dd0898bb5fdd2a7fc08b4bc1",
+  "raw_len": 15867,
   "images": {},
   "file": "src/posts/2026/12/fix-indesign-heading-numbering.html"
  },
