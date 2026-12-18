@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/12/claude-indesign-mcp-document-checks.html",
+  "title": "Claude and InDesign: Check a Document Before Export with a Free MCP Plugin",
+  "published": "2026-12-19T05:57:00.000+09:00",
+  "updated": "2026-12-19T05:57:00.000+09:00",
+  "tags": [
+   "InDesign",
+   "AI",
+   "automation"
+  ],
+  "raw_sha256": "7684b0b9f41efce220d4e778d6ead09a5c97df3f5caf60a65328ed94fdc3501c",
+  "rewritten_sha256": "7684b0b9f41efce220d4e778d6ead09a5c97df3f5caf60a65328ed94fdc3501c",
+  "raw_len": 10790,
+  "images": {},
+  "file": "src/posts/2026/12/claude-indesign-mcp-document-checks.html"
+ },
+ {
   "path": "/2026/12/claude-indesign-layout-test.html",
   "title": "Claude and InDesign: What to Prepare Before It Lays Out a Page",
   "published": "2026-12-17T12:40:00.000+09:00",
