@@ -1,7 +1,7 @@
 ---
 title: "Check an InDesign Table of Contents Against Its Headings Before You Export"
 date: 2026-11-21T08:05:00.000+09:00
-updated: 2026-11-21T08:05:00.000+09:00
+updated: 2026-12-19T09:00:00.000+09:00
 permalink: "/2026/11/check-indesign-toc-against-headings.html"
 tags: ["ExtendScript", "InDesign", "automation"]
 layout: post.njk
@@ -62,6 +62,7 @@ No matching heading: Cleaning ... 6
 <p>If the book is not open, the script stops with a message asking you to open it, instead of checking only the current file.</p>
 <h2>The script</h2>
 <p><a href="https://github.com/linguist-coder/indesign-toc-check/releases/latest/download/CheckTOC.jsx" target="_blank" rel="noopener">Download CheckTOC.jsx</a> from GitHub, or copy the code below. The test scripts and their log are in the <a href="https://github.com/linguist-coder/indesign-toc-check" target="_blank" rel="noopener">repository</a>.</p>
+<p>If you use Claude Code on Windows, a free plugin lets Claude run this check on the open document and summarize what is out of date: <a href="/2026/12/claude-indesign-mcp-document-checks.html">Check an InDesign document before export with Claude</a>.</p>
 <p>Save this as <code>CheckTOC.jsx</code> in your Scripts folder and run it from the Scripts panel. If you have not installed a script before, <a href="https://www.linguist-coder.com/2026/07/your-first-indesign-script-which-pages.html">Your First InDesign Script</a> shows where the folder is and what to watch for when pasting code into a text editor.</p>
 <details>
 <summary>Show the full script</summary>

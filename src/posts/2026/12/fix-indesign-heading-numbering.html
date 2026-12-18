@@ -132,6 +132,7 @@ layout: post.njk
 <h2>A script that lists the settings</h2>
 <p>Checking each heading style by hand takes a while in a long document, and the broken style is often not the one where the numbers look wrong. The script checks numbered styles, story text and cells in top-level tables. It skips footnotes and nested tables. The report flags suspect style settings, paragraph overrides and skipped levels within a story. Running it leaves the document unchanged.</p>
 <p>Download: <a href="https://github.com/linguist-coder/indesign-numbering-check" target="_blank" rel="noopener">CheckNumbering.jsx on GitHub</a>. Put CheckNumbering.jsx in your Scripts panel folder, open the document you want to check, and double-click the script in the Scripts panel.</p>
+<p>If you use Claude Code on Windows, a free plugin lets Claude run this check on the open document and tell you which setting to change: <a href="/2026/12/claude-indesign-mcp-document-checks.html">Check an InDesign document before export with Claude</a>.</p>
 <p>For the setup at the top of this post, the report was:</p>
 <pre><code>Style settings (3):
 Head1: the Number field contains ^# 2 times. Each of those positions shows this level's number. Change the field to "^1.^2^t" (without the quotes).

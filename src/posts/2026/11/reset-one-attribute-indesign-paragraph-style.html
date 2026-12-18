@@ -1,7 +1,7 @@
 ---
 title: "Reset One Attribute of an InDesign Paragraph Style to Its Based On Style"
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-19
 permalink: "/2026/11/reset-one-attribute-indesign-paragraph-style.html"
 tags: ["ExtendScript", "InDesign", "automation"]
 layout: post.njk
@@ -48,6 +48,7 @@ layout: post.njk
 <p>To reset a setting, the script sets the child's value to the parent's. For tabs and the nested, GREP and line style lists, it reads the parent's items and copies them into the child. If copying fails, the script tries to put the child's own items back. If that also fails, close the dialog and use Undo. In my tests the child then stopped holding the list, and an item added to the parent later showed up in the child.</p>
 <h2>The script</h2>
 <p><a href="https://github.com/linguist-coder/indesign-style-overrides/releases/latest/download/StyleOverrides.jsx" target="_blank" rel="noopener">Download StyleOverrides.jsx</a> from GitHub, or copy the code below. The test script and its log are in the <a href="https://github.com/linguist-coder/indesign-style-overrides" target="_blank" rel="noopener">repository</a>.</p>
+<p>If you use Claude Code on Windows, a free plugin lets Claude list these settings for the styles in the open document. It only reads them and does not reset anything: <a href="/2026/12/claude-indesign-mcp-document-checks.html">Check an InDesign document before export with Claude</a>.</p>
 <p>Save this as <code>StyleOverrides.jsx</code> in your Scripts folder and run it from the Scripts panel. If a paragraph is selected, the dialog opens on its paragraph style. If that style is not based on another style, the dialog says so and opens on the first style in the list. If you have not installed a script before, <a href="https://www.linguist-coder.com/2026/07/your-first-indesign-script-which-pages.html">Your First InDesign Script</a> shows where the folder is and what to watch for when pasting code into a text editor.</p>
 <details>
 <summary>Show the full script</summary>

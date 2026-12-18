@@ -139,9 +139,9 @@
    "ExtendScript",
    "automation"
   ],
-  "raw_sha256": "26bce64e6b513240aa979693edadc0768f9fd557dd0898bb5fdd2a7fc08b4bc1",
-  "rewritten_sha256": "26bce64e6b513240aa979693edadc0768f9fd557dd0898bb5fdd2a7fc08b4bc1",
-  "raw_len": 15867,
+  "raw_sha256": "3dc9027046de59b09d79b3f640217fefdce64c3b15789e26b7a6af28fdb85b5a",
+  "rewritten_sha256": "3dc9027046de59b09d79b3f640217fefdce64c3b15789e26b7a6af28fdb85b5a",
+  "raw_len": 16127,
   "images": {},
   "file": "src/posts/2026/12/fix-indesign-heading-numbering.html"
  },
@@ -212,15 +212,15 @@
   "path": "/2026/11/reset-one-attribute-indesign-paragraph-style.html",
   "title": "Reset One Attribute of an InDesign Paragraph Style to Its Based On Style",
   "published": "2026-11-22",
-  "updated": "2026-11-22",
+  "updated": "2026-12-19",
   "tags": [
    "ExtendScript",
    "InDesign",
    "automation"
   ],
-  "raw_sha256": "2a9bc77ee6dea0278e616b516a12fd6be5bca05d394d8e08142fae990365eb1f",
-  "rewritten_sha256": "2a9bc77ee6dea0278e616b516a12fd6be5bca05d394d8e08142fae990365eb1f",
-  "raw_len": 47546,
+  "raw_sha256": "3b8d468c248aff77407234ee58c7e7bd9a59853c63663e8b4c90a2225e76328b",
+  "rewritten_sha256": "3b8d468c248aff77407234ee58c7e7bd9a59853c63663e8b4c90a2225e76328b",
+  "raw_len": 47837,
   "images": {},
   "file": "src/posts/2026/11/reset-one-attribute-indesign-paragraph-style.html"
  },
@@ -228,15 +228,15 @@
   "path": "/2026/11/check-indesign-toc-against-headings.html",
   "title": "Check an InDesign Table of Contents Against Its Headings Before You Export",
   "published": "2026-11-21T08:05:00.000+09:00",
-  "updated": "2026-11-21T08:05:00.000+09:00",
+  "updated": "2026-12-19T09:00:00.000+09:00",
   "tags": [
    "ExtendScript",
    "InDesign",
    "automation"
   ],
-  "raw_sha256": "7b1cb315fc946ae31d20464f667b528c844b2facceaaf54e9684e20a2ec9aeaf",
-  "rewritten_sha256": "7b1cb315fc946ae31d20464f667b528c844b2facceaaf54e9684e20a2ec9aeaf",
-  "raw_len": 27228,
+  "raw_sha256": "586da59a4968ebbff4325b004f273165d878841cf163a810056edb47afbfd09c",
+  "rewritten_sha256": "586da59a4968ebbff4325b004f273165d878841cf163a810056edb47afbfd09c",
+  "raw_len": 27485,
   "images": {},
   "file": "src/posts/2026/11/check-indesign-toc-against-headings.html"
  },
