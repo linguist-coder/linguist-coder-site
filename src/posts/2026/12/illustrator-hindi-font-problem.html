@@ -1,0 +1,62 @@
+---
+title: "Illustrator Hindi Font Problem: Fix Broken Hindi and Punjabi Text in the Whole Document"
+date: 2026-12-19
+updated: 2026-12-19
+permalink: "/2026/12/illustrator-hindi-font-problem.html"
+tags: ["Illustrator", "translation", "typography"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/e-bFgn4-o4I" target="_blank" rel="noopener">Illustrator Hindi Font Problem: Fix the Whole Document at Once</a></p>
+
+<p>A translator sends you Hindi or Punjabi copy. You put it into Illustrator, the font has every glyph, and the text is still wrong. If you cannot read the script, you may not notice until the client does.</p>
+<p>One possible cause is the paragraph composer. A new Illustrator document uses the Adobe composer, which did not shape Indic scripts correctly in my tests. The composer that does is hidden by default.</p>
+<figure class="diagram native"><img src="/images/2026/12/illustrator-hindi-font-problem/fig-spot.png" alt="The Hindi word हिन्दी with the default composer and with the Middle Eastern &amp; South Asian composer" width="640" height="260" loading="lazy"></figure>
+<h2>How to spot it without reading Hindi</h2>
+<p>Look at the word on the left in the picture above. Two things give it away:</p>
+<ul>
+<li><strong>The short i sign (ि) is on the wrong side.</strong> In हिन्दी, the hooked vertical stroke should appear to the left of ह, the first letter. You still type it after ह. With the default composer it lands further right.</li>
+<li><strong>A small diagonal stroke appears below न.</strong> This is the virama, or halant (्). In this word, न and द should form न्द, with no separate stroke visible below.</li>
+</ul>
+<p>In the Tamil and Malayalam samples, dotted circles (◌) appeared where vowel signs had failed to attach.</p>
+<h2>Which scripts break</h2>
+<p>I set the same lines in Hindi, Punjabi, Bengali, Tamil, Gujarati and Malayalam, all in Nirmala UI. Left column: the default composer. Right column: the Middle Eastern &amp; South Asian composer.</p>
+<figure class="diagram native"><img src="/images/2026/12/illustrator-hindi-font-problem/fig-six-scripts.png" alt="Six Indic scripts, broken on the left and correct on the right" width="1000" height="400" loading="lazy"></figure>
+<p>All six broke, and the same setting fixed all six. The exported PDF looked the same as the screen.</p>
+<p>Arabic and Hebrew also came out wrong with the default composer. The letters ran left to right, and the Arabic letters did not join. Switching the composer put the letters in the right order. Right-to-left text has other settings, such as paragraph direction, that I did not test here. My Thai sample looked the same with both composers.</p>
+<h2>Step 1: Show the Indic options</h2>
+<p>Go to <strong>Edit &gt; Preferences &gt; Type</strong>, turn on <strong>Show Indic Options</strong> under Language Options, and click OK.</p>
+<figure class="diagram native"><img src="/images/2026/12/illustrator-hindi-font-problem/fig-prefs-indic.png" alt="Language Options in Illustrator's Type preferences" width="770" height="100" loading="lazy"></figure>
+<p>The extra menu items appear immediately, without restarting Illustrator. While this option is off, the Paragraph panel menu only offers the Adobe Single-line and Every-line composers.</p>
+<h2>Step 2: Fix one text object</h2>
+<ol>
+<li>Select the text object.</li>
+<li>Open the Paragraph panel (<strong>Window &gt; Type &gt; Paragraph</strong>) and click the menu icon at its upper right.</li>
+<li>Choose <strong>Middle Eastern &amp; South Asian Single-line Composer</strong>.</li>
+</ol>
+<figure class="diagram native"><img src="/images/2026/12/illustrator-hindi-font-problem/fig-paragraph-menu.png" alt="The Paragraph panel menu with the Middle Eastern &amp; South Asian composers" width="455" height="284" loading="lazy"></figure>
+<p>There is also an Every-line version. I tested the Single-line one.</p>
+<p>This changes the selected text. To change the default for the document, edit the paragraph style.</p>
+<h2>Step 3: Fix the whole document</h2>
+<p>In a new document, paragraphs use <strong>[Normal Paragraph Style]</strong>. Changing its composer changes every paragraph that uses that style and has no composer setting of its own.</p>
+<ol>
+<li>Deselect everything (click an empty part of the artboard), so that clicking the style does not apply it to selected text.</li>
+<li>Open <strong>Window &gt; Type &gt; Paragraph Styles</strong>.</li>
+<li>Double-click <strong>[Normal Paragraph Style]</strong>.</li>
+<li>Go to <strong>Composition</strong> and set <strong>Composer</strong> to <strong>Middle Eastern &amp; South Asian Single-line Composer</strong>. Click OK.</li>
+</ol>
+<figure class="diagram native"><img src="/images/2026/12/illustrator-hindi-font-problem/fig-style-composer.png" alt="The Composer setting in Paragraph Style Options" width="860" height="580" loading="lazy"></figure>
+<p>The two Middle Eastern &amp; South Asian composers only appear in this list after Step 1. Before that, it shows the two Adobe composers and nothing else.</p>
+<p>In my test this fixed point text, area text and text on a path at once, and text I created afterwards in the same document used the new composer. New documents still use the default composer. If your document uses other paragraph styles, change the composer in those too.</p>
+<h3>Text that stays broken</h3>
+<p>If a paragraph already has its own composer setting, the style change does not reach it. To catch those, switch to the Selection tool (V), press <strong>Ctrl+A</strong> to select all objects, and choose <strong>Middle Eastern &amp; South Asian Single-line Composer</strong> from the Paragraph panel menu, as in Step 2. This sets the composer for all selected text, English included. In my test it fixed the remaining text and kept its size and alignment. I did not try it with locked or hidden objects.</p>
+<p>You could also clear the setting by Alt-clicking [Normal Paragraph Style] in the Paragraph Styles panel. I do not recommend it. In my test it fixed the text, but it also reset the font size from 40 pt to 12 pt and the alignment from centered to left.</p>
+<h2>What I tested</h2>
+<ul>
+<li>Illustrator 2027 (31.0) on Windows 11.</li>
+<li>The six Indic scripts in Nirmala UI. I did not compare fonts.</li>
+<li>Unicode text that I put into the document with a script. I did not test pasting from Word or a PDF.</li>
+<li>Not tested: paragraphs that mix English and Hindi, older Illustrator versions, macOS, and older non-Unicode Hindi fonts such as Kruti Dev. If your text uses one of those fonts, this article may not apply.</li>
+<li>I did not test reopening the .ai file on another computer with Show Indic Options turned off.</li>
+</ul>
+<h2>If you import translations with a script</h2>
+<p>I sell an Illustrator script, Translate &amp; Fit, that exports text to XLIFF and imports the translation. Version 1.0.0 had this same problem: it copied the font and size but left the composer alone, so imported Hindi came in broken. Version 1.0.1 checks imported paragraphs for Indic, Arabic and Hebrew characters and reports how many it switched to the Middle Eastern &amp; South Asian composer. Product page: <a href="https://aescripts.com/translate-fit-for-illustrator/" target="_blank" rel="noopener">Translate &amp; Fit on aescripts</a></p>
