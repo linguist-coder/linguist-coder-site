@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/12/indesign-line-breaks-before-translation.html",
+  "title": "InDesign: Remove Line Breaks Inside Sentences Before Translation",
+  "published": "2026-12-19T21:00:00.000+09:00",
+  "updated": "2026-12-19T21:00:00.000+09:00",
+  "tags": [
+   "InDesign",
+   "translation",
+   "GREP"
+  ],
+  "raw_sha256": "ca0d02b82501903e10b821d8738aa251a2df2b31dd9dd7275522d30792bc5128",
+  "rewritten_sha256": "ca0d02b82501903e10b821d8738aa251a2df2b31dd9dd7275522d30792bc5128",
+  "raw_len": 14738,
+  "images": {},
+  "file": "src/posts/2026/12/indesign-line-breaks-before-translation.html"
+ },
+ {
   "path": "/2026/12/claude-indesign-mcp-document-checks.html",
   "title": "Claude and InDesign: Check a Document Before Export with a Free MCP Plugin",
   "published": "2026-12-19T05:57:00.000+09:00",

@@ -1,0 +1,179 @@
+---
+title: "InDesign: Remove Line Breaks Inside Sentences Before Translation"
+date: 2026-12-19
+updated: 2026-12-19
+permalink: "/2026/12/indesign-line-breaks-before-translation.html"
+tags: ["InDesign", "translation", "GREP"]
+layout: post.njk
+---
+<p>A file comes back from the translator, and a heading that was one sentence in English is translated as two. Or the translator asks why a sentence stops in the middle of a line. One cause is in the source file: a line break that someone typed inside a sentence to make the layout look right.</p>
+<p>You could search for every forced line break and replace it with a space. That also removes the breaks in addresses, in lists and between sentences, which you wanted to keep.</p>
+<p>Here is how I find the breaks inside sentences before an InDesign file goes to translation.</p>
+<h2>Three kinds of line break</h2>
+<p>Choose Type &gt; Show Hidden Characters (Ctrl+Alt+I) to see them.</p>
+<figure class="diagram native"><img src="/images/2026/12/indesign-line-breaks-before-translation/fig-hidden-characters.png" alt="Hidden characters in InDesign: ¬ after Alps and after the first two address lines, ¶ at the end of each paragraph, and a thin line after example.com/" width="980" height="680" loading="lazy"></figure>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Break</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Shortcut</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Hidden character</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">GREP</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">What Okapi Tikal produced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Paragraph return</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Enter on the main keyboard</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">¶</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>\r</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Two translation units</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Forced line break</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Shift+Enter</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">¬</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>\n</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">One unit, split into two segments</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Discretionary line break</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">none by default</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">a thin vertical line</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>~k</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A tag inside the segment</td>
+</tr>
+</tbody>
+</table>
+<p>Okapi Tikal is a free tool that turns IDML into XLIFF, the format CAT tools translate. In my test:</p>
+<ul>
+<li>A paragraph return inside a sentence gave two units: "Remove the cover and check that the" and "filter is seated correctly."</li>
+<li>A forced line break kept the heading in one unit, but Okapi split it into two segments at the break: "From the heart of the Alps" and "to the rest of the world". After I replaced the break with a space, the heading was one segment.</li>
+</ul>
+<p>I did not test Trados or other CAT tools. On the RWS Community, Trados users discuss <a href="https://community.rws.com/product-groups/trados-portfolio/trados-studio/f/studio/13886/that-manual-line-break-soft-return-segmentation-rule" target="_blank" rel="noopener">segmentation rules for manual line breaks</a>.</p>
+<h2>Find forced line breaks inside a sentence</h2>
+<ol>
+<li>Open Edit &gt; Find/Change (Ctrl+F) and click the GREP tab.</li>
+<li>Clear Find Format and Change Format if anything is set there.</li>
+<li>Set Search to Document.</li>
+<li>Paste this into Find what:</li>
+</ol>
+<pre><code>(?&lt;=[[:lower:],;])\n(?=[[:lower:]])
+</code></pre>
+<figure class="diagram native"><img src="/images/2026/12/indesign-line-breaks-before-translation/fig-find-change-grep.png" alt="The GREP tab of Find/Change with the pattern in Find what and Search set to Document" width="615" height="639" loading="lazy"></figure>
+<p>It finds a forced line break that has a lowercase letter, comma or semicolon before it and a lowercase letter after it. In my test it found the break in "From the heart of the Alps / to the rest of the world" and left these alone:</p>
+<ul>
+<li>"Press the power button for three seconds. / The lamp turns green." (a new sentence starts with a capital)</li>
+<li>"Linguist Coder / 1-2-3 Example Street / Tokyo" (an address)</li>
+</ul>
+<p>To replace the break with a space, type one space in Change to. The parts in <code>(?&lt;=...)</code> and <code>(?=...)</code> are not part of the match, so only the break is replaced. Click Find Next, then Change/Find for each match you want to change, or Find Next to skip it. I would not use Change All until you have seen the matches.</p>
+<p>The pattern is a guess, and it misses some breaks:</p>
+<ul>
+<li>a break before a capital letter or a number ("the heart of / Zurich", "press / 3 times")</li>
+<li>a break after a hyphen, a closing parenthesis or a quotation mark</li>
+<li>a space before or after the break</li>
+</ul>
+<p>It can also match a break you wanted, for example in a list where each line continues in lowercase. To check what it skipped, search for <code>\n</code> alone and step through the matches.</p>
+<h2>Find paragraph returns inside a sentence</h2>
+<p>Text copied from a PDF can have a paragraph return at the end of every line. The same pattern with <code>\r</code> finds those returns:</p>
+<pre><code>(?&lt;=[[:lower:],;])\r(?=[[:lower:]])
+</code></pre>
+<p>Changing it to a space joins the two paragraphs. In my test the joined paragraph took the style of the first one. The second paragraph was 14 pt in another style, and after the change the first and last characters of the joined paragraph were both 12 pt, in the first style. If the two paragraphs use different styles, check them before you change them.</p>
+<h2>Where Find/Change does not look</h2>
+<p>Below the Search menu are five icons: Include Locked Layers and Locked Objects, Include Locked Stories, Include Hidden Layers and Hidden Objects, Include Parent Pages, and Include Footnotes. I put a forced line break in eight places in a test document, left footnotes included, turned the other four options off and searched:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Where the break was</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Found with the four options off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Text frame on the page</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Footnote</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Table cell</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Overset text</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Text frame on the pasteboard</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Locked text frame</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">no (found after including locked layers and objects)</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Hidden layer</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">no (found after including hidden layers)</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Parent page</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">no (found after including parent pages)</td>
+</tr>
+</tbody>
+</table>
+<p>Including locked layers and objects lets Find/Change find text in them, but not change it. Including locked stories did not find the locked frame. Adobe says that option is for stories checked out in InCopy. I did not test InCopy.</p>
+<h2>Japanese source text</h2>
+<p>Japanese has no lowercase letters, so the patterns above miss breaks between Japanese words. They can still match English words inside Japanese text. For Japanese, this finds a break that follows kana or kanji:</p>
+<pre><code>(?&lt;=[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}])\n
+</code></pre>
+<p>Use <code>\r</code> instead of <code>\n</code> for paragraph returns. The range covers hiragana, full-width katakana (including ー and ・) and the common kanji block. A break after the full stop 「。」 is not matched, and neither is a break after a full-width number, a Latin letter or half-width katakana.</p>
+<p>In my test it found the break inside a sentence. It also found the break in an address ("company name / Tokyo") and a paragraph that ends without a full stop. Go through the matches one at a time. Leave Change to empty, because Japanese does not put a space between the two parts.</p>
+<h2>List the breaks before you change them</h2>
+<p>Find/Change shows one match at a time. To see all of them first, I wrote a small script, ListLineBreaks.jsx. It runs the four searches above and also counts all forced line breaks and discretionary line breaks. It writes a CSV with the page and the text on both sides of each break. It does not change the document.</p>
+<p>Script and instructions: <a href="https://github.com/linguist-coder/indesign-line-break-check" target="_blank" rel="noopener">github.com/linguist-coder/indesign-line-break-check</a></p>
+<figure class="diagram native"><img src="/images/2026/12/indesign-line-breaks-before-translation/fig-script-alert.png" alt="The script's summary: 1 forced line break and 1 paragraph return inside a sentence, 3 forced line breaks in all, 1 discretionary line break" width="562" height="262" loading="lazy"></figure>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Check</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Page</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Text around the break</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Forced line break inside a sentence (Latin)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">1</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">From the heart of the Alps[LINE BREAK]to the rest of the world</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Forced line break inside a sentence (Latin)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Parent page footer with a[LINE BREAK]break inside</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Paragraph return inside a sentence (Latin)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">1</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Remove the cover and check that the[PARAGRAPH RETURN]filter is seated correctly.</td>
+</tr>
+</tbody>
+</table>
+<p>For its own search, the script turns on all the include options. When it ends it tries to restore your include options, the Find what text and Find Format. In my test the options, the text, a point size and a font style all came back. A paragraph or character style in Find Format is different: InDesign gives it back only by name, so a style inside a style group can come back as another style with the same name. If one is set, the script warns you before it starts. In my test it found all eight breaks from the earlier table, including the locked frame, the hidden layer and the parent page. It lists only what the patterns match. The summary counts every forced line break, so you can see if some were missed. To look for paragraph returns the patterns missed, search for <code>\r</code> alone.</p>
+<h2>Keep the line breaks out of the layout</h2>
+<p>A forced line break in a heading may be there to keep one word from ending up alone on the last line. After you remove it, try Balance Ragged Lines in the Paragraph panel menu.</p>
+<p>In my test, an English heading in 24 pt in a frame 230 pt wide broke like this:</p>
+<ul>
+<li>Without the setting: "From the heart of the / Alps to the rest of the / world"</li>
+<li>With Balance Ragged Lines (Fully Balanced): "From the heart / of the Alps to the / rest of the world"</li>
+</ul>
+<p>If you set it in the heading's paragraph style and the translated file keeps that style, the translated headings get it too. I tested only this English heading, so check the translated layout.</p>
+<h2>What I tested</h2>
+<ul>
+<li>InDesign 2027 (22.0) on Windows, with small test documents in English and Japanese.</li>
+<li>Okapi Tikal 1.48 with IDML files.</li>
+<li>Not tested: Trados, memoQ and other CAT tools; sending INDD instead of IDML; text placed from Word or RTF; tracked changes; conditional text; anchored frames; text on a path; notes; right-to-left text; macOS.</li>
+</ul>
+<p>Balance Ragged Lines changes where lines break without adding a character, and so can the character formatting a GREP style applies. These searches do not find those line endings.</p>
