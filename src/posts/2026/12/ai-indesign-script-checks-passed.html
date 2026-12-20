@@ -1,0 +1,102 @@
+---
+title: "How I Check AI-Written InDesign Scripts for Layout Errors"
+date: 2026-12-20
+updated: 2026-12-20
+permalink: "/2026/12/ai-indesign-script-checks-passed.html"
+tags: ["InDesign", "AI", "ExtendScript"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/Q9isavJYgeY" target="_blank" rel="noopener">InDesign Script Passed Four Checks but Left Two Pages Blank</a></p>
+
+<p>In August, an AI coding agent built a 12-page demo document for me in InDesign. It reported the page count, the overset frames, the table settings, and the Preflight results. I checked every one of those myself, everything matched, and I approved the file. The next day I exported the pages. Pages 3, 5, 7, 9, and 11 were blank, and their frames had been printed on top of the pages before them.</p>
+<p>I reproduced the problem with a short script in InDesign 2027. This article shows what the checks missed, and what I now ask for when I use AI to write or test an InDesign script.</p>
+<h2>The reproduction</h2>
+<p>The script places a heading frame and a body text frame on each page of a five-page document with facing pages. The ruler origin is set to the spread. Here is the part that positions the body frame. I've left out the document setup, the heading frame, and the text.</p>
+<pre><code>for (var i = 0; i &lt; doc.pages.length; i++) {
+    var pg = doc.pages[i];
+    var x0 = 0; // uses the spread's left edge for every page
+    var tf = pg.textFrames.add();
+    tf.geometricBounds = [36, x0 + 36, 559, x0 + 384]; // top, left, bottom, right (points)
+}
+</code></pre>
+<p>With a spread ruler origin, x = 0 is the left edge of the spread. The second page of a spread starts 420 points further right, the width of one page. The fixed version takes the left edge from the page itself. InDesign gives page bounds in the order top, left, bottom, right, so <code>pg.bounds[1]</code> is the left edge:</p>
+<pre><code>var x0 = pg.bounds[1];
+</code></pre>
+<p>In this document, <code>pg.bounds[1]</code> is 0 for pages 1, 2, and 4, and 420 for pages 3 and 5. Page 1 sits alone on its spread, so the buggy version happens to be right there.</p>
+<p>I ran both versions through four checks I've seen AI assistants suggest for scripts like this:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Check</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Buggy version</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Fixed version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Pages</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">5</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">5</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Text frames</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">10</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">10</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Overset frames</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">0</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">0</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Preflight ([Basic])</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">no errors</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">no errors</td>
+</tr>
+</tbody>
+</table>
+<p>The results are the same for both. Then I exported the pages as PNG.</p>
+<figure class="diagram native"><img src="/images/2026/12/ai-indesign-script-checks-passed/fig_pages.png" alt="Five pages of the buggy version above five pages of the fixed version. In the buggy version, pages 3 and 5 are blank." width="1881" height="1098" loading="lazy"></figure>
+
+<p><em>In the buggy version, the frames for pages 3 and 5 landed on pages 2 and 4. Page 1 looks the same in both versions.</em></p>
+<figure class="diagram native"><img src="/images/2026/12/ai-indesign-script-checks-passed/fig_zoom_p2.png" alt="Top of page 2 in the buggy version, enlarged. &quot;Heading 2&quot; and &quot;Heading 3&quot; are printed on top of each other, and so are &quot;Page 2&quot; and &quot;Page 3&quot;." width="800" height="664" loading="lazy"></figure>
+
+<p><em>The top of page 2 in the buggy version, zoomed in InDesign: the heading and first line of page 3 are printed over those of page 2.</em></p>
+<p>In the buggy version, page 1 is correct. Pages 3 and 5 are blank, and their frames landed on pages 2 and 4, so those pages carry two pages of text printed over each other. None of the four results told me that the frames were on the wrong pages.</p>
+<h2>Check 1: look at both pages of a spread</h2>
+<p>If I had exported only page 1, I would have missed the problem. Pages 2 and 3 show it. For a document with facing pages, export at least one full spread and look at both pages.</p>
+<p>For a check that runs without me, I compare the number of items on each page with what I expect. In this document, every page should have exactly two items: the heading frame and the body frame.</p>
+<pre><code>var counts = [];
+var problems = [];
+for (var k = 0; k &lt; doc.pages.length; k++) {
+    var n = doc.pages[k].allPageItems.length;
+    counts.push(n);
+    if (n !== 2) {
+        problems.push(&quot;Page &quot; + (k + 1) + &quot;: expected 2 items, found &quot; + n);
+    }
+}
+$.writeln(counts.join(&quot;, &quot;));
+if (problems.length) {
+    throw new Error(problems.join(&quot;\n&quot;));
+}
+</code></pre>
+<p>On the buggy document the counts are 2, 4, 0, 4, 0, and the check fails on pages 2 to 5. On the fixed one they are 2, 2, 2, 2, 2, and it passes. This tells me whether each page has the expected number of items. It does not tell me where the text sits on the page, so I still look at the exported spread.</p>
+<h2>A study with a similar finding</h2>
+<p>In December 2026 a team at Alibaba published Spec2Repo, a benchmark in which coding agents build a whole project from a written specification, checked by tests the agents never see. With the best setup they tested, 73.2% of the specified capabilities passed all of their tests, but only 8.7% of the tasks passed completely.</p>
+<p>The paper also looked at the tests the agents wrote for themselves. Those tests came from the same reading of the specification as the code, so a requirement missed in the code was missing from the tests as well. The agents saw their own tests pass and stopped.</p>
+<p>The paper reminded me of the demo document I approved in August. I had checked every result the agent reported and still missed five blank pages. Two other tests I ran changed what I ask for now.</p>
+<h2>Check 2: confirm that the step actually ran</h2>
+<p>I was testing whether object IDs in an IDML file survive a round trip through a translation tool. The test reported that 100% of the IDs matched and that 21 of 21 labels were in place.</p>
+<p>That told me the IDs survived. It did not tell me that the translation step had run: a step that returned the original file unchanged would give the same numbers. I confirmed it separately by looking for the test markers in the translated text. They were in 19 text elements.</p>
+<p>A question I now ask about any passing test: would it still pass if the script returned the original file unchanged?</p>
+<h2>Check 3: include a file that went through the same steps</h2>
+<p>In an earlier test, I had exported an IDML file again from InDesign and found that every object ID had changed. Later I built a tool that compares an InDesign file before and after translation. It passed 52 test files and two rounds of review. None of those files had been exported again from InDesign. When another AI checked the tool independently, it found that matching objects by ID broke after that export step.</p>
+<h2>What I ask for now</h2>
+<p>When an AI writes an InDesign script that changes layout, I ask for these along with the script:</p>
+<ul>
+<li>An export of at least one full spread, which I look at.</li>
+<li>A pass condition that would fail if the script did nothing.</li>
+<li>A test file that has gone through the same steps as my real files.</li>
+</ul>
+<h2>What I tested</h2>
+<p>The reproduction: InDesign 2027 (22.0.0.104) on Windows, a new document created by script, five pages, facing pages, ruler origin set to the spread, units in points. Preflight used the [Basic] profile. The other two examples come from tests I ran in August and September 2026.</p>

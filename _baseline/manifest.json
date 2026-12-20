@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/12/ai-indesign-script-checks-passed.html",
+  "title": "How I Check AI-Written InDesign Scripts for Layout Errors",
+  "published": "2026-12-20",
+  "updated": "2026-12-20",
+  "tags": [
+   "InDesign",
+   "AI",
+   "ExtendScript"
+  ],
+  "raw_sha256": "db09106bca4e8ad004c891f461af055031bd7741c2a61ab1d2bc6339ff93f674",
+  "rewritten_sha256": "db09106bca4e8ad004c891f461af055031bd7741c2a61ab1d2bc6339ff93f674",
+  "raw_len": 8689,
+  "images": {},
+  "file": "src/posts/2026/12/ai-indesign-script-checks-passed.html"
+ },
+ {
   "path": "/2026/12/illustrator-hindi-font-problem.html",
   "title": "Illustrator Hindi Font Problem: Fix Broken Hindi and Punjabi Text in the Whole Document",
   "published": "2026-12-19T21:30:00.000+09:00",
