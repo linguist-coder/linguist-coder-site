@@ -4,19 +4,21 @@ const path = require("node:path");
 const SITE_URL = "https://www.linguist-coder.com";
 const { computeRelated } = require("./lib/related");
 
+const ENTITIES = {
+  nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'",
+  mdash: "\u2014", ndash: "\u2013", hellip: "\u2026", lsquo: "\u2018", rsquo: "\u2019",
+  ldquo: "\u201c", rdquo: "\u201d", times: "\u00d7", rarr: "\u2192", larr: "\u2190", copy: "\u00a9", bull: "\u2022",
+};
+
 function stripHtml(value = "") {
   return String(value)
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (whole, hex, dec, name) =>
+      hex ? String.fromCodePoint(parseInt(hex, 16))
+        : dec ? String.fromCodePoint(Number(dec))
+          : ENTITIES[name.toLowerCase()] ?? whole)
     .replace(/\s+/g, " ")
     .trim();
 }
