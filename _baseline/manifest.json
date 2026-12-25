@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/12/indesign-script-wrong-font.html",
+  "title": "InDesign Script Picks the Wrong Font? Check How It Finds the Name",
+  "published": "2026-12-26",
+  "updated": "2026-12-26",
+  "tags": [
+   "InDesign",
+   "ExtendScript",
+   "automation"
+  ],
+  "raw_sha256": "26a8dc2acdbff34ff0de27a8a6a641c35b9103504246d23c4eac20133f4b704c",
+  "rewritten_sha256": "26a8dc2acdbff34ff0de27a8a6a641c35b9103504246d23c4eac20133f4b704c",
+  "raw_len": 10360,
+  "images": {},
+  "file": "src/posts/2026/12/indesign-script-wrong-font.html"
+ },
+ {
   "path": "/2026/12/ai-indesign-script-checks-passed.html",
   "title": "How I Check AI-Written InDesign Scripts for Layout Errors",
   "published": "2026-12-20",

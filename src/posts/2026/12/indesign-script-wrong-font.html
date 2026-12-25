@@ -1,0 +1,119 @@
+---
+title: "InDesign Script Picks the Wrong Font? Check How It Finds the Name"
+date: 2026-12-26
+updated: 2026-12-26
+permalink: "/2026/12/indesign-script-wrong-font.html"
+tags: ["InDesign", "ExtendScript", "automation"]
+layout: post.njk
+---
+<p>I wanted an InDesign script to find Montserrat Bold. It picked Acumin Variable Concept ExtraCondensed Bold instead.</p>
+<p>I looked into this after I heard about a script that was meant to replace missing fonts with Adobe Fonts and kept choosing a font starting with A. I could get that result by letting the script take the first font name that contained <code>Bold</code>. When I misspelled the font name, I got different results.</p>
+<figure class="diagram native"><img src="/images/2026/12/indesign-script-wrong-font/font-picks.png" alt="&quot;Fonts 2027&quot; in Montserrat Bold, Acumin Variable Concept ExtraCondensed Bold, and EmojiOne Color. In the last example, the letters appear as crossed boxes and the digits as white numbers in turquoise circles." width="1222" height="728" loading="lazy"></figure>
+
+<p><em>I wanted Montserrat Bold. These are the results of three searches on the same font list in InDesign.</em></p>
+<h2>How I ended up with Acumin</h2>
+<p>InDesign gives scripts a list of fonts, <code>app.fonts</code>. On my PC it has 1,392 entries. Three emoji fonts come first, then Acumin Variable Concept.</p>
+<p>First I searched for "Bold" anywhere in the font name:</p>
+<pre><code>// Only the condition. &quot;name&quot; is one entry from the font list.
+if (name.indexOf(&quot;Bold&quot;) &gt; -1)
+</code></pre>
+<p>The first match was Acumin Variable Concept ExtraCondensed Bold. Searching for <code>Medium</code>, <code>Light</code>, or <code>Italic</code> also gave me a style of Acumin Variable Concept, and <code>Pro</code> gave me Avenir LT Pro 35 Light. <code>Regular</code> gave me an emoji font. The order may be different on your computer.</p>
+<p>Then I searched for the full name but used the result of <code>indexOf()</code> directly:</p>
+<pre><code>if (name.indexOf(&quot;Montserrat\tBold&quot;))
+</code></pre>
+<p><code>indexOf()</code> returns 0 when the match starts at the beginning of the name and -1 when there is no match. JavaScript treats 0 as false and -1 as true. EmojiOne Color was the first font in my list, so it passed the test. A script that falls back to <code>app.fonts[0]</code> when it finds nothing would pick the same font.</p>
+<p>When I searched for "Montserrat" alone, the first match was Montserrat Light.</p>
+<p>If you're checking a script someone else wrote, search it for <code>indexOf(</code> and <code>app.fonts[0]</code>. Look at which font the script picks when several names match and when none do.</p>
+<h2>Compare the whole name</h2>
+<p>This function looks for an installed font with exactly the name you give it. If it finds the family but not the style, the error message lists the styles you have.</p>
+<pre><code>// Returns the installed font with exactly this name, or throws an error.
+function getInstalledFont(wanted) {
+    var names = app.fonts.everyItem().name;
+    var statuses = app.fonts.everyItem().status;
+    var family = wanted.split(&quot;\t&quot;)[0];
+    var styles = [];
+    for (var i = 0; i &lt; names.length; i++) {
+        if (statuses[i] !== FontStatus.INSTALLED) continue;
+        if (names[i] === wanted) return app.fonts[i];
+        if (names[i].split(&quot;\t&quot;)[0] === family) styles.push(names[i].split(&quot;\t&quot;)[1]);
+    }
+    throw new Error(&quot;Font not found: &quot; + wanted.replace(&quot;\t&quot;, &quot; / &quot;) + &quot;\r&quot; +
+        (styles.length ? &quot;Styles in this family: &quot; + styles.join(&quot;, &quot;)
+                       : &quot;No installed family has this exact name.&quot;));
+}
+</code></pre>
+<p>To try it on its own, add these two lines below it. They don't change your document.</p>
+<pre><code>var headingFont = getInstalledFont(&quot;Montserrat\tBold&quot;);
+alert(headingFont.name.replace(&quot;\t&quot;, &quot; / &quot;));
+</code></pre>
+<p>On my PC, this shows <code>Montserrat / Bold</code>. If you don't have Montserrat Bold, see "Get the exact name" below and use a font you have.</p>
+<p>Then paste the function into your own script and call it where the script picks the new font. Assign the result to <code>appliedFont</code>.</p>
+<p>If your script needs several fonts, look them all up before it changes anything. When there is no installed font with the name you typed, the function throws an error, which normally stops the script. An empty <code>catch</code> block can hide that error.</p>
+<p>The function can't tell that you typed the wrong style if you have that one too. If you type <code>Bold</code> when you mean <code>SemiBold</code> and both are installed, you get Bold.</p>
+<p>When I asked for a style I don't have, the error said:</p>
+<pre><code>Font not found: Montserrat / Medium
+Styles in this family: Light, SemiBold, Bold
+</code></pre>
+<p>When I typed <code>Montserrat SemiBold</code> with a space instead of a tab, it said "No installed family has this exact name." The function had read the whole text as the family name.</p>
+<p>The function also skips fonts that are in the list but not available. My list had two of those.</p>
+<p>If the new font comes from Adobe Fonts, activate it and make sure it shows up in InDesign's font menu before you run the script.</p>
+<h2>Get the exact name</h2>
+<p>The names in <code>app.fonts</code> have the family, a tab, and the style. In a script, the tab is written <code>\t</code>.</p>
+<p>To see the name InDesign uses, set some text in the font you want. Select one character with the Type tool and run this:</p>
+<pre><code>alert(app.selection[0].appliedFont.name.replace(&quot;\t&quot;, &quot;\\t&quot;));
+</code></pre>
+<p>Type the name into your script exactly as shown. The style in my copy of Montserrat is <code>SemiBold</code>, with a capital B, and <code>Semibold</code> didn't work. In Avenir LT Pro, the medium weight is <code>65 Medium</code>.</p>
+<p>If you haven't run a script before, <a href="https://www.linguist-coder.com/2026/01/how-to-run-javascript-in-adobe-indesign.html">here is how</a>.</p>
+<h2>Why I stopped using isValid</h2>
+<p>I used to check for a font this way:</p>
+<pre><code>var font = app.fonts.itemByName(&quot;Nope Sans\tRegular&quot;);
+alert(font.isValid); // true, and there is no such font
+</code></pre>
+<p><code>isValid</code> was true for every made-up name I tried. My <a href="https://www.linguist-coder.com/2024/03/automatically-replacing-helvetica-fonts.html">older script that replaces Helvetica</a> relied on it, so its check could not catch a font that wasn't there.</p>
+<p>I also checked <code>font.status</code> after looking up fonts with <code>itemByName()</code>. In one test, all 41 fonts I checked from my list came back as installed. Six other names came back as not installed.</p>
+<p>In three other runs, Montserrat SemiBold came back as not available. On the last of those runs, I read the font list again just before the lookup. The list showed SemiBold as installed. When I assigned the same name to <code>appliedFont</code> right after, the font on the text was reported as installed too. I don't know why the results differed, so the function above takes the name and the status from the list.</p>
+<h2>What a wrong name does</h2>
+<p>None of these mistakes made InDesign switch to a font starting with A:</p>
+<table style="border-collapse: collapse; margin: 1em 0px; overflow-wrap: break-word; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Font the script asks for</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">How it was applied</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>Montserrat SemiBold</code>, with a space instead of a tab</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>appliedFont</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Error: "The requested font family is not available." The font didn't change.</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>Montserrat SemiBold</code>, with a space instead of a tab</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Find/Change</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">No error. Arial Bold became Montserrat Bold.</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>Montserrat\tMedium</code>, a style I don't have</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>appliedFont</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">In a new document, the same error as in the first row. In another document where I had already used Montserrat, no error, but the font was missing.</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>Montserrat</code>, with no style (I don't have Regular)</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>appliedFont</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">In a new document, the same error, although the family is installed.</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>Georgia</code>, with no style</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><code>appliedFont</code></td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Georgia Regular, even on bold text.</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">A family that doesn't exist</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Find/Change</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">No error. The text was set to a missing font.</td>
+</tr>
+</tbody>
+</table>
+<h2>What I tested</h2>
+<p>I ran the tests in InDesign 2027 (22.0.0.104) on Windows, with system fonts and activated Adobe Fonts, in documents I created for these tests. I haven't tested on a Mac or in older versions.</p>
