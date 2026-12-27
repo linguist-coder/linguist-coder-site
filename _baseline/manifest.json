@@ -1,5 +1,20 @@
 [
  {
+  "path": "/2026/12/indesign-data-merge-multiple-records.html",
+  "title": "InDesign Data Merge: Multiple Records Grayed Out or One Record per Page",
+  "published": "2026-12-28",
+  "updated": "2026-12-28",
+  "tags": [
+   "InDesign",
+   "automation"
+  ],
+  "raw_sha256": "92d3fb64d598d0ed66fb22dfffe4c832f26e0a1947ae9a9b737fa2c5c955fc9a",
+  "rewritten_sha256": "92d3fb64d598d0ed66fb22dfffe4c832f26e0a1947ae9a9b737fa2c5c955fc9a",
+  "raw_len": 10871,
+  "images": {},
+  "file": "src/posts/2026/12/indesign-data-merge-multiple-records.html"
+ },
+ {
   "path": "/2026/12/indesign-script-wrong-font.html",
   "title": "InDesign Script Picks the Wrong Font? Check How It Finds the Name",
   "published": "2026-12-26",

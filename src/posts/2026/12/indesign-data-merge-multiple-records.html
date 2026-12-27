@@ -1,0 +1,101 @@
+---
+title: "InDesign Data Merge: Multiple Records Grayed Out or One Record per Page"
+date: 2026-12-28
+updated: 2026-12-28
+permalink: "/2026/12/indesign-data-merge-multiple-records.html"
+tags: ["InDesign", "automation"]
+layout: post.njk
+---
+<p>This article is also available as a short video on YouTube: <a href="https://youtu.be/7kO81Zkdrhs" target="_blank" rel="noopener">InDesign Data Merge: Multiple Records per Page Grayed Out or Only One Record?</a></p>
+
+<p>You want ten name badges on a page, and Data Merge gives you one per page. Or the Multiple Records option is grayed out and you can't choose it at all.</p>
+<p>I tested both problems in InDesign 2027 using A4 templates and a CSV file with 12 records.</p>
+<table style="border-collapse: collapse; margin: 1em 0px; overflow-wrap: break-word; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">What you see</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Where to start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Multiple Records is grayed out</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><a href="#multiple-records-is-grayed-out">Count the pages in the template and in the parent spread</a></td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Multiple Records is selected, but you get one record per page</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><a href="#multiple-records-is-on-but-every-page-has-one-record">Look for a border, background, or logo outside the badge</a>. If there is none, <a href="#fewer-records-than-you-expected">check whether two badges fit</a>.</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Several records fit, but you expected more</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;"><a href="#fewer-records-than-you-expected">Add up the badges, margins, and spacing</a>. <a href="#a-small-logo-can-cause-it-too">A logo outside the badge</a> can also reduce the count.</td>
+</tr>
+</tbody>
+</table>
+<p>Make the changes below in the original template. If a merged document is open, go back to the template first.</p>
+<p>In my badge template, everything that belongs on each badge sits on the document page, including the merge fields. The border around the whole sheet sits on the parent page.</p>
+<h2 id="multiple-records-is-grayed-out">Multiple Records is grayed out</h2>
+<figure class="diagram native"><img src="/images/2026/12/indesign-data-merge-multiple-records/dialog-grayed-out.png" alt="The Create Merged Document dialog on the Records tab. The Records per Document Page menu shows Single Record and is grayed out." width="544" height="599" loading="lazy"></figure>
+
+<p><em>Records per Document Page is stuck on Single Record.</em></p>
+<h3 id="the-template-has-more-than-one-page">The template has more than one page</h3>
+<p>A second document page blocks it, even when that page is empty. If the second page is blank and you don't need it, delete it in the Pages panel. Then open Create Merged Document again.</p>
+<p>If you need both pages, try the merge on a one-page copy of the template to confirm that this is the cause.</p>
+<h3 id="the-merge-fields-are-on-a-two-page-parent-with-facing-pages-off">The merge fields are on a two-page parent with Facing Pages off</h3>
+<p>This one can catch you even if the document has only one page. I created a document with Facing Pages on and then turned Facing Pages off. The parent kept its two pages. With the merge fields on that parent, the Records per Document Page menu stayed on Single Record and was grayed out. A scripted merge stopped with this error:</p>
+<p><code>Multiple records per page not allowed for a multi-page document.</code></p>
+<p>Merge fields on a parent page aren't a problem by themselves. When I created the document without facing pages, the parent had one page, and the menu was available and a scripted merge put all 12 badges on one page.</p>
+<p>In the Pages panel, check how many pages the parent applied to your document page has. If Facing Pages is off and the merge fields are on a two-page parent, move the whole badge to the document page.</p>
+<figure class="diagram native"><img src="/images/2026/12/indesign-data-merge-multiple-records/pages-panel-two-page-parent.png" alt="The Pages panel. A-Parent has two page thumbnails side by side, and the document below it has a single page." width="606" height="336" loading="lazy"></figure>
+
+<p><em>My test document: one document page, two parent pages.</em></p>
+<p>To move the badge:</p>
+<ol>
+<li>Open the parent page and select everything that belongs to the badge, not only the text frame.</li>
+<li>Choose Edit &gt; Cut.</li>
+<li>Go to the document page and choose Edit &gt; Paste in Place.</li>
+<li>Check where the badge landed. In my test it ended up beside the page, on the pasteboard. If that happens, drag it onto the page while everything is still selected.</li>
+<li>Open Create Merged Document again and check whether you can select Multiple Records.</li>
+</ol>
+<h2 id="multiple-records-is-on-but-every-page-has-one-record">Multiple Records is on, but every page has one record</h2>
+<p>If you already know which item is in the way, skip to <a href="#move-page-wide-artwork-to-the-parent-page">moving it to the parent page</a>.</p>
+<p>I added a border around the page of my badge template. The badge stayed the same size, but the first merged page went from ten records to one, and 12 records made 12 pages.</p>
+<figure class="diagram native"><img src="/images/2026/12/indesign-data-merge-multiple-records/border-document-page.png" alt="The template has a badge inside a page border. On page 1 of 12 of the merged document there is one badge, and the border has moved down and to the right and is cut off at the page edge." width="960" height="695" loading="lazy"></figure>
+
+<p><em>Border on the document page: 12 pages, one badge per page.</em></p>
+<p>Look at where the border ended up. In the template it was 7 mm from the page edges. After the merge, its top and left edges started at about 15 mm, which was my merge margin, and the right and bottom edges were cut off. The border had become part of each record, so there was no room for a second one.</p>
+<p>Then I moved the border to the parent page and ran the same merge.</p>
+<figure class="diagram native"><img src="/images/2026/12/indesign-data-merge-multiple-records/border-parent-page.png" alt="The same template with the border on the parent page. Page 1 of 2 of the merged document has ten badges in two columns, and the border is where it was in the template." width="960" height="695" loading="lazy"></figure>
+
+<p><em>Border on the parent page: two pages, with ten badges on the first and two on the second.</em></p>
+<h3 id="move-page-wide-artwork-to-the-parent-page">Move page-wide artwork to the parent page</h3>
+<ol>
+<li>On the document page, select the border, background, or logo that belongs to the whole sheet. If a logo belongs on every badge, leave it with the badge.</li>
+<li>Choose Edit &gt; Cut.</li>
+<li>Open the parent page that is applied to this document page.</li>
+<li>Choose Edit &gt; Paste in Place, then check its position. If Facing Pages used to be on, the item can land to one side. Move it back into position before you run the merge.</li>
+<li>Run the merge again and check the first page.</li>
+</ol>
+<p>In my test, the border stayed on the parent page and appeared on both pages of the merged document. If you don't need the item in the merged file, delete it from the template instead.</p>
+<h3 id="a-small-logo-can-cause-it-too">A small logo can cause it too</h3>
+<p>I got one record per page again with a small logo in the bottom right corner and the badge in the top left. The space for one record then ran from the badge to the logo.</p>
+<figure class="diagram native"><img src="/images/2026/12/indesign-data-merge-multiple-records/repeat-area.png" alt="Two pages, each with a badge at the top left and a logo at the bottom right. With the logo on the document page, a dashed box around one record covers both. With the logo on the parent page, the dashed box covers only the badge." width="1720" height="868" loading="lazy"></figure>
+
+<p><em>I drew the dashed boxes to show the space one record took up in my tests.</em></p>
+<p>In another test, a logo in the top right corner left room for six badges per page.</p>
+<h3 id="check-for-hidden-and-locked-items">Check for hidden and locked items</h3>
+<p>I also placed a rectangle 5 mm inside the page edges and tried to get it out of the way without moving it. I still got one record per page when I locked it, hid it, or put it on a locked, hidden, or nonprinting layer. An empty text frame of the same size had the same effect.</p>
+<p>A horizontal ruler guide and rectangles entirely on the pasteboard made no difference.</p>
+<p>If you don't see anything extra on the page, go to the document page, open the Layers panel, and expand each layer. Look for anything that isn't part of the badge.</p>
+<h2 id="fewer-records-than-you-expected">Fewer records than you expected</h2>
+<p>If there is nothing else on the page, check the Margins and Spacing values on the Multiple Record Layout tab.</p>
+<p>Add up the badges, the spacing between them, and the two margins. The total can't be larger than the page. I tested two badge widths on A4, which is 210 mm wide. Both badges were 54 mm tall, with 15 mm margins on all sides and 5 mm spacing. Four rows fit.</p>
+<ul>
+<li><strong>86 mm wide:</strong> 86 + 5 + 86 + 30 = 207 mm. I got two columns, so eight badges on the first page.</li>
+<li><strong>88 mm wide:</strong> 88 + 5 + 88 + 30 = 211 mm. I got one column, so four badges.</li>
+</ul>
+<p>With the spacing at 4 mm, two 88 mm badges fit exactly across the page (210 mm), and I got eight.</p>
+<p>A 1 pt stroke cost me a row of badges. For this test I went back to 5 mm spacing, with badges of 80 × 40 mm. Without a stroke, six rows took up 295 mm of the 297 mm page height, margins included. A 1 pt stroke centered on the edge of the badge added about 0.35 mm to each one. That brought the total to just over 297 mm, and I got five rows. Aligning the stroke to the inside of the badge gave me six rows again.</p>
+<h2 id="what-i-tested">What I tested</h2>
+<p>I ran the merges in InDesign 2027 (22.0.0.104) on Windows with 12 records. Unless noted above, the template had one A4 page (210 × 297 mm) with 15 mm merge margins on all sides and 5 mm between rows and columns. The page counts come from merges I ran with a script. I also ran the border merge from the Create Merged Document dialog and got the same 12 pages. I checked when the menu was grayed out in the same dialog. I haven't tested this on a Mac.</p>
+<p>I also saw a report of a merge that put the same record on every page. I couldn't reproduce that, so the fixes here may not help with it.</p>
