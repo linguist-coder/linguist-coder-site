@@ -46,6 +46,8 @@ Rules:
     const n = await rewrite(line.en, line.draft), d = NanoGate.decide({ en: line.en, ja0: line.draft, ja: n.ja, back0: n.back0, back: n.back });
     return { ...line, nano: n.ja, used: d.use, why: d.why, ja: d.use ? n.ja : line.draft };
   }
+  // The English calls someone: “See you on Monday, Mr Evans.” / “…, Mina, take care.” A day or a month after a comma is not a call (2026-12-27).
+  const CALL = /(?:^|,\s*)(?:(?:Mr|Mrs|Ms|Miss|Dr|Professor|Uncle|Aunt|Auntie|Grandma|Grandpa)\.?\s+[A-Z][\w'’-]+|(?!(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|January|February|March|July|September|October|November|December|I|But|And|Then|So)\b)[A-Z][a-zé'’-]+(?:\s+and\s+[A-Z][a-zé'’-]+)?|you\s+(?:two|three|all)|(?:my\s+)?(?:darling|sweetheart|honey|dear|love|mate|buddy|pal|kids|children|everyone|everybody|guys|folks|friends?|mum|mom|dad|gran|granny|nan|grandma|grandpa|grandad))\s*(?:[,.!]|$)/;
   // All sentences in one voice. An interjection (ああ、) is said once, not before every sentence.
   function speak(lines, voiceId, tk, opts) {
     const said = new Set(), parts = [], segs = []; let prevEn = '', prevEnd = '', ctxEn = '';
@@ -53,7 +55,7 @@ Rules:
       const own = voiceId in Persona.GLOSS || voiceId === 'keitai' || voiceId === 'joutai';
       const x = Persona.run(l.en, tidy(l.ja), own ? voiceId : 'keitai', tk, { ...opts, prevEn, prevEnd, ctxEn });
       // The professor and the cat have no persona rules yet: their endings go on the corrected polite line.
-      let g = own ? x.segs : Voice.transform(x.segs.map(s => s.t).join(''), voiceId, tk);
+      let g = own ? x.segs : Voice.transform(x.segs.map(s => s.t).join(''), voiceId, tk, { voc: CALL.test(l.en) });
       if (g[0] && g[0].k === 'add' && g[1] && g[1].t === '、') { if (said.has(g[0].t)) g = g.slice(2); else said.add(g[0].t); }
       const text = g.map(s => s.t).join(''); parts.push({ line: l, x, text }); segs.push(...g); prevEn = l.en; ctxEn += (ctxEn && ' ') + l.en; prevEnd = text.replace(/[。！？]+$/, '');
     }

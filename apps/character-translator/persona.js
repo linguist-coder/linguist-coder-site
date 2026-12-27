@@ -3031,7 +3031,32 @@
     if (voiceId !== 'keitai') src = src.replace(/たいのですが([。]?)$/, 'たいです$1');
     // 予約を変更したいと思うよ (EL46): the same for たいと思います after “I'd like to”.
     if (voiceId !== 'keitai' && /^\s*(?:[a-z]+,\s*)?i(?:'d| would) like to\b/i.test(enText)) src = src.replace(/たいと思います([。]?)$/, 'たいです$1');
-    let plainVoice = addBye(Voice.transform(src, voiceId, tk, persona ? { addr, excl: en.exclaim, req, offer, lets } : req ? { req: true } : undefined));
+    // これにします、ありがとう → 侍 これにするでござる、かたじけない (Sho OK 2026-12-27): only the last clause got a voice. The one clause right
+    // before a closing thank-you is voiced like the end of a sentence; everything else is the line as it was. An apology, congratulations,
+    // a set phrase, a quotation and a dialect negative (行けんです) stay as drafted.
+    const STAY = /(?:す(?:み|い)ません|ごめんなさい|申し訳(?:あり|ござい)ません|申し訳ないです|失礼(?:し|いたし|致し)ま(?:す|した)|お?詫び(?:し|いたし|致し|申し上げ)ま(?:す|した)|(?:ごちそう|ご馳走|御馳走|お疲れ|おつかれ|御疲れ|ご苦労|ごくろう|御苦労)(?:様|さま)(?:でした|です)|お祝い(?:し|いたし|致し|申し上げ)ます|ございま(?:す|した)|(?:^|[、。！？])(?:です|でした|ます|ました|ません))(?:でした)?$/;
+    const inQuote = t => ['「」', '『』', '“”', '‘’', '（）', '()'].some(([a, b]) => t.split(a).length > t.split(b).length) || t.split('"').length % 2 === 0;
+    const dialectNo = t => { const m = t.match(/^(.*(?<!ませ)ん)(?:です|でした)$/s), w = m && tk.tokenize(m[1].split(/[、。！？]/).pop()).pop().surface_form; return !!m && /^ん?$/.test(w.slice(-1) === 'ん' && w.length > 1 ? 'x' : w) && !/[うくぐすつぬぶむるたいだな]ん$/.test(m[1]); };
+    const THANKS = /^(?:(?:どうも|本当に|ほんとうに|ほんとに|まことに|誠に|いつも|わざわざ|いろいろと?)){0,3}(?:かたじけな|ありがと)/;
+    // 降ります is 降る (rain) or 降りる (get off), and the reader mixes them up (そろそろ降るでござる): that clause stays as drafted.
+    const speakUp = o => {
+      const whole = Voice.transform(src, voiceId, tk, o), at = [];
+      if (voiceId === 'samurai') for (const m of src.matchAll(/、(?=(?:どうも|本当に|ほんとうに|ほんとに|誠に|いつも|わざわざ|いろいろと?){0,3}ありがとう(?:ございま(?:す|した))?[ねよ]?[…〜～ー♪]*(?:$|[、。！!？?](?!と(?:言|いう(?!か|より)|いっ(?!ても)|伝|書|答|話))))/g)) {
+        const pre = src.slice(0, m.index);
+        if (/(?:ます|ました|ません|です|でした)$/.test(pre) && !STAY.test(pre) && !dialectNo(pre) && !/降り(?:ます|ました|ません|ませんでした|たい[^、。]*|たく[^、。]*)$/.test(pre) && !inQuote(pre)) at.push(m.index);
+      }
+      if (!at.length) return whole;
+      const cut = Voice.transform(src.split('').map((c, i) => at.includes(i) ? '。' : c).join(''), voiceId, tk, o);
+      // Clauses with their places: [start, end, the mark after it].
+      const clauses = sg => [...sg.map(x => x.t).join('').matchAll(/([^、。！？!?]*)([、。！？!?]|$)/g)].map(m => [m.index, m.index + m[1].length, m[2], m[1]]);
+      const W = clauses(whole), C = clauses(cut);
+      if (W.length !== C.length) return whole;
+      const part = (sg, a, b) => { let p = 0; const out = []; for (const x of sg) { const t = x.t.slice(Math.max(0, a - p), Math.max(0, b - p)); p += x.t.length; if (t) out.push(t === x.t ? x : { ...x, t }); } return out; };
+      const out = []; let from = 0;
+      W.forEach((w, i) => { if (w[2] === '、' && C[i][2] === '。' && W[i + 1] && THANKS.test(W[i + 1][3])) { out.push(...part(whole, from, w[0]), ...part(cut, C[i][0], C[i][1])); from = w[1]; } });
+      return out.concat(part(whole, from, Infinity));
+    };
+    let plainVoice = addBye(speakUp(persona ? { addr, excl: en.exclaim, req, offer, lets } : req ? { req: true } : undefined));
     const self = /^(i|we)('m|'ve|'ll|'d)?\s/i.test(enText.trim()) && !en.question;
     // “Feed the cat, she is hungry.” → 彼女はお腹が… (BD21, 2026-12-07): 彼 / 彼女 → あの方 is for people. When the English
     // has an animal and he / she, the pronoun is the animal: keep 彼 / 彼女.
@@ -3041,7 +3066,7 @@
     // 嬢: あの方は振り返ることさえ… (LH35・LH46, 2026-12-10): one's own child is not あの方.
     const ownChild = /\b(?:my|our) (?:\w+ )?(?:son|daughter|youngest|eldest|oldest|child|kid|baby|little one|grandson|granddaughter|niece|nephew)\b/i.test(ctx + ' ' + enText);
     if ((anI >= 0 && heI > anI) || petCtx(enText, ctx) || ownChild) { delete gloss['彼']; delete gloss['彼女']; }
-    let segs = persona ? addBye(Voice.transform(src, voiceId, tk, { addr, excl: en.exclaim, gloss, strong, self, req, offer, lets })) : plainVoice;
+    let segs = persona ? addBye(speakUp({ addr, excl: en.exclaim, gloss, strong, self, req, offer, lets })) : plainVoice;
     if (persona) segs = translatorInterjection(segs, voiceId);
     if (strong) segs = varyEndings(segs, voiceId, emotion, opts.prevEnd);
     segs = fixEnd(segs); plainVoice = fixEnd(plainVoice);

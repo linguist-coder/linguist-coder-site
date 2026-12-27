@@ -706,6 +706,14 @@
         return clause(tokens.slice(i + 1), voice, ctx, segs);
       }
     }
+    // 今夜忘れないといいのですが。 (LH35-3, 2026-12-27): a line left hanging on のですが. The clauses before it were split off above.
+    // 常体 and 猫 keep the draft's own の or ん: この赤いのですが (the red one) must not become 赤いんだけど.
+    if (ctx.hang) {
+      const n = tokens.length, no = tokens[n - 3].surface_form;
+      body([...tokens.slice(0, n - 3), { ...tokens[n - 3], surface_form: 'の', basic_form: 'の' }], voice, segs); const l = segs[segs.length - 1];
+      if (l.t === 'の') segs.pop(); else l.t = l.t.replace(/の$/, '');
+      segs.push({ t: HANG[voice.id][0].replace(/^ん/, no), o: no + 'ですが', n: HANG[voice.id][1] }); return true;
+    }
     const p = analyze(tokens, !!ctx.q);
     if (!p) { body(tokens, voice, segs); return false; }
     if (ctx.mid && !['verb', 'adj', 'tai', 'noun'].includes(p.kind)) { body(tokens, voice, segs); return false; }
@@ -757,6 +765,15 @@
   }
   function seg(t, o, n, k) { return t === o ? { t } : { t, o: o || '', n: n || undefined, k: k || undefined }; }
 
+  // The explaining の / ん follows a plain verb or adjective (見つからないんです, 病気なのです). びんです, 田中さんです and 私のです are nouns, and the
+  // ん of 行けんです / 知らんのです is the negative.
+  const EXPLAIN = (t, k) => k > 0 && /^[のん]$/.test(t[k].surface_form) && t[k].pos !== '助動詞' && /^(動詞|形容詞|助動詞)$/.test(t[k - 1].pos) && /^(基本形|体言接続)$/.test(t[k - 1].conjugated_form) && !/ん$/.test(t[k - 1].surface_form);
+  // 明日は行けんです、ありがとう: のじゃ / んだにゃ here would drop the negative. ごちそうさまでした and すみません are set phrases. They stay as drafted.
+  const KEEP = (pre, t) => /(?:(?:さま|様)(?:です|でした)|(?:すみません|すいません|申し訳(?:ありません|ございません))(?:でした)?)$/.test(pre) || /(?<!ませ)ん(?:です|でした)$/.test(pre) && !EXPLAIN(t, t.length - (/でした$/.test(pre) ? 3 : 2)) && /^(動詞|形容詞|助動詞)$/.test((t[t.length - (/でした$/.test(pre) ? 4 : 3)] || {}).pos);
+  const HANG = { samurai: ['のでござるが', NOTE.gozaru], joutai: ['んだけど', 'plain “-n da kedo”'], professor: ['のじゃが', NOTE.ja], cat: ['んだけどにゃ', NOTE.nya] };
+  // The name may come with です: the polite step before this one adds it to names it does not know (鈴木先生です, ユキとベンです).
+  const NAME = '(?:[ァ-ヶー・]{2,12}(?:と[ァ-ヶー・]{2,12})?|[^、。！!？?ぁ-ん]{1,8}(?:さん|くん|君|ちゃん|様|先生|博士)|[ァ-ヶー・]{2,12}(?:さん|くん|君|ちゃん|様|先生|博士|おじさん|おばさん)|相棒|友よ|(?:子供|子ども|お前)たち|みんな|みなさん|皆さん|皆|お?[^、。！!？?]{1,4}(?:さん|ちゃん))';
+  const PARTING = new RegExp('^((?:.*[^お])?)(?<!出|立ち|巡り|めぐり)(?:お会いし|会い)ましょう、(' + NAME + '(?:、' + NAME + ')*)(?:です)?(?:、([^、。！!？?][^。！!？?]*))?([。！!]?)$');
   function transform(text, voiceId, tokenizer, opts) {
     const voice = VOICES[voiceId]; voice.id = voiceId; OPT = opts || {};
     const out = [];
@@ -772,12 +789,20 @@
         if (l && /^(動詞|形容詞|助動詞)$/.test(l.pos) && l.conjugated_form === '基本形' && !(l.pos === '助動詞' && /^(です|ます|ん)$/.test(l.surface_form))) { pieces.push([r0.slice(0, c), true], [r0.slice(c + 1), false]); continue; }
       }
       pieces.push([r0, false]); }
-    for (const [raw, commaAfter] of pieces) {
+    // 老博士・猫: 月曜日に会いましょう、エバンスさんじゃ (EN50) / お会いしましょう、ビアンキさん、そして… (FC50), 2026-12-27: the parting line
+    // kept its polite ending and the name took the voice's. Say the parting as its own clause and leave the name bare.
+    // OPT.voc = the English calls someone by name (pipeline.js), so 会いましょう、日曜日。 is not read as a name.
+    if (OPT.voc && (voiceId === 'professor' || voiceId === 'cat')) for (let i = 0; i < pieces.length; i++) {
+      const m = pieces[i][0].match(PARTING); if (!m) continue;
+      pieces.splice(i, 1, [m[1] + '会いましょう', true], [m[2] + (m[3] ? '' : m[4]), m[3] ? true : pieces[i][1], true], ...(m[3] ? [[m[3] + m[4], pieces[i][1]]] : [])); break;
+    }
+    for (const [raw, commaAfter, name] of pieces) {
       const pm = raw.match(PUNCT); let punct = pm ? pm[0].trim() : '。';
       let core = pm ? raw.slice(0, raw.length - pm[0].length) : raw;
       let q = /[？?]/.test(punct);
       const segs = []; START = true;
       let done = false;
+      if (name) { body(tokenizer.tokenize(core), voice, segs); segs.push({ t: commaAfter ? '、' : punct.replace(/!/g, '！') }); out.push(...segs); info.push({ core, q, done: true }); continue; }
       for (const ph of PH) { // greeting followed by a comma: さようなら、友よ
         const c = core.indexOf('、'); if (c < 1) break;
         // Also a whole phrase before the comma (すみません、お店は… K15, 2026-12-03).
@@ -822,13 +847,27 @@
           const wo = ph.comma && /を$/.test(pre) && /ありがとう/.test(m[0]);
           if (wo && voiceId !== 'cat') pre = pre.replace(/を$/, voiceId === 'samurai' ? '' : 'に');
           const toks = tokenizer.tokenize(pre), last = toks[toks.length - 1];
-          const s1 = []; body(toks, voice, s1);
+          const s1 = [];
+          // Read it the way a line of its own is read below (雨が降りました is 降る, not 降りる; a word unknown without its 。).
+          const whole = x => { let a = tokenizer.tokenize(x); if (a.some(t => t.word_type === 'UNKNOWN')) { const b = tokenizer.tokenize(x + '。'); if (b.length > 1 && b[b.length - 1].surface_form === '。' && !b.some(t => t.word_type === 'UNKNOWN')) a = b.slice(0, -1); } return markIdioms(fixNegStem(fixReading(a))); };
+          // 老博士・猫: お腹いっぱいです、礼を言うぞ (ET42) / 袋は要りません、… (FF08), 2026-12-27: a whole polite sentence before the
+          // thanks is voiced as its own clause. The other voices have their own rules for this in persona.js.
+          // 猫: それは私のです、ありがとう (mine): her ending for のです is んだにゃ, which loses the の of “mine / the one”. Keep it: あたしのだにゃ.
+          const own = voiceId === 'cat' && /ありがとう/.test(m[0]) && core[m.index - 1] === '、' && pre.match(/^(.*の)(です|でした)$/);
+          if (own) { body(toks.slice(0, own[2] === 'です' ? -1 : -2), voice, s1); s1.push({ t: own[2] === 'です' ? 'だにゃ' : 'だったにゃ', o: own[2], n: NOTE.nya }); }
+          else if (KEEP(pre, toks) || !((voiceId === 'professor' || voiceId === 'cat') && /ありがとう/.test(m[0]) && core[m.index - 1] === '、' && /(?:です|ます|ません|ました|でした)$/.test(pre) && clause(whole(pre), voice, {}, s1))) { s1.length = 0; body(toks, voice, s1); }
           // The polite voice keeps the draft's own apology, so it keeps the draft's comma too (お待たせして申し訳ありません, Q27).
-          segs.push(...s1, { t: typeof rf === 'function' ? (core[m.index - 1] === '、' ? '、' : '') : wo && voiceId === 'samurai' ? '、' : ph.comma && /[てでり]$/.test(last.surface_form) ? '、' : core[m.index - 1] === '、' ? '、' : '' });
+          segs.push(...s1, { t: typeof rf === 'function' ? (core[m.index - 1] === '、' ? '、' : '') : wo && voiceId === 'samurai' ? '、' : ph.comma && last && /[てでり]$/.test(last.surface_form) ? '、' : core[m.index - 1] === '、' ? '、' : '' });
         }
         // 新生活、おめでとう → 新生活、まことにめでたい, not 新生活、、まことにめでたい (R15).
         const prevComma = segs.length && segs[segs.length - 1].t === '、';
         segs.push(seg(m.index > 0 && !prevComma ? r[0] : r[0].replace(/^、/, ''), m[0], r[1])); done = true; break;
+      }
+      // 今夜忘れないといいのですが。 (LH35-3, 2026-12-27): a line left hanging on のですが had no ending any voice could reach.
+      // 敬体 and the lady keep it. A のですが、 in the middle of a line is not touched.
+      if (!done && !q && HANG[voiceId] && /[のん]ですが$/.test(core)) {
+        const ts = markIdioms(fixNegStem(fixReading(tokenizer.tokenize(core)))), n = ts.length;
+        if (n > 3 && EXPLAIN(ts, n - 3)) { clause(ts, voice, { hang: true }, segs); done = true; }
       }
       if (!done) {
         // 熱すぎるかもしれません without its 。 is read as 熱す + ぎるかもしれません (an unknown word, W13).
