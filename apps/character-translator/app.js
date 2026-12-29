@@ -1,15 +1,10 @@
-// Character Translator, public page (2026-12-15). Made from the prototype index.html:
-// no Mozilla fallback (44 MB model, too large to host; 12-14% major errors), no Gemini Nano rewrite, no test switches.
-// Drafts: the browser's own translator (Chrome / Edge on a computer), or the user's AI key (any browser).
 const $ = id => document.getElementById(id);
 const NAMES = { keitai: ['Polite', 'Plain translation, です・ます'], joutai: ['Plain', 'Plain translation, だ・である'], samurai: ['Samurai', 'Formal and resolute'], ojou: ['Ojou-sama', 'A refined young lady'], professor: ['Old Professor', 'Gruff, wise old man'], cat: ['Catgirl', 'Playful, with meows'] };
 const EX = ["I don't want to go to work today.", 'Who ate my pizza?', 'You are stronger than me.', 'I will protect you, no matter what.', "I'm hungry."];
 let voice = 'samurai', tk, lines = [], job = 0; const t0 = performance.now();
 const OPT = { sourceLanguage: 'en', targetLanguage: 'ja' };
 
-// The built-in translator (Translator API): Chrome 138+ and Edge 148+ on a computer.
 let engine = '', native = null;
-// Some Chromium-based apps have the API but never answer (Claude desktop's browser, 2026-12-15): no answer in 5 s = not available.
 const mtReady = ('Translator' in self ? Promise.race([Translator.availability(OPT).then(x => x !== 'unavailable', () => false), new Promise(ok => setTimeout(ok, 5000, false))]) : Promise.resolve(false))
   .then(y => { engine = y ? 'built-in translator' : ''; });
 async function mt(texts) {
@@ -21,7 +16,6 @@ const tkReady = new Promise((ok, ng) => kuromoji.builder({ dicPath: 'dict/' }).b
 for (const [k, [n, d]] of Object.entries(NAMES)) { const b = document.createElement('button'); b.dataset.v = k; b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = n; b.lastChild.textContent = d; b.onclick = () => { voice = k; show(); }; $('vs').append(b); }
 for (const x of EX) { const b = document.createElement('button'); b.textContent = x; b.onclick = () => { $('in').value = x; run(); }; $('ex').append(b); }
 
-// One key per provider. The chosen provider is the one used. Keys are kept only if the user ticks "Remember".
 const P = AiDraft.PROVIDERS, saved = id => localStorage.getItem('ct.key.' + id) || '';
 const keys = {}; for (const id in P) keys[id] = saved(id);
 let prov = localStorage.getItem('ct.prov') || Object.keys(P).find(id => keys[id]) || 'anthropic';
@@ -41,7 +35,7 @@ function keyState() {
 const unsave = id => localStorage.removeItem('ct.key.' + id);
 $('keyuse').onclick = () => {
   const k = $('key').value.trim(); if (!k) return; const g = AiDraft.guess(k);
-  if (g && g !== prov) { prov = g; localStorage.setItem('ct.prov', prov); } // a key that clearly belongs to another company goes there
+  if (g && g !== prov) { prov = g; localStorage.setItem('ct.prov', prov); }
   keys[prov] = apiKey = k; $('key').value = ''; if ($('keep').checked) localStorage.setItem('ct.key.' + prov, k); else unsave(prov); keyState();
 };
 $('keyforget').onclick = () => { keys[prov] = apiKey = ''; unsave(prov); $('key').value = ''; keyState(); };
@@ -55,7 +49,7 @@ Promise.all([mtReady, tkReady]).then(() => {
 async function run() {
   if ($('go').disabled) return;
   const text = $('in').value.trim(); if (!text) return; const t = performance.now(), me = ++job;
-  const stale = () => me !== job; // a newer line was sent while this one was still working
+  const stale = () => me !== job;
   try {
     const ss = Pipeline.sentences(text), need = [];
     for (const s of ss) Phrasebook.translate(s, x => (need.push(x), ''), true);
@@ -65,10 +59,8 @@ async function run() {
       lines = ss.map(en => { let from = 'phrasebook'; const draft = Phrasebook.translate(en, () => (from = 'mt', got[i++]), true); return { en, draft, ja: draft, from }; });
       show();
     } else {
-      // No built-in translator: the AI model writes every sentence the phrasebook does not cover.
       lines = ss.map(en => { let from = 'phrasebook'; const draft = Phrasebook.translate(en, () => (from = 'mt', ''), true); return { en, draft, ja: draft, from }; });
     }
-    // With the user's key, the AI model writes the drafts (with a built-in translator, its draft stays for a sentence the AI gets wrong).
     if (apiKey && lines.some(l => l.from === 'mt')) {
       const who = prov, name = P[who].label; $('st').textContent = 'Translating with ' + name + '…';
       try {

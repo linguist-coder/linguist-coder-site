@@ -1,4 +1,3 @@
-// Whole-sentence English idioms that machine translation handles badly. English -> standard Japanese.
 (function (root) {
   'use strict';
   const P = {
@@ -21,9 +20,7 @@
     return ja;
   }
   const split = t => (t.replace(/[’‘]/g, "'").match(/(?:[^.!?]|\.(?=\S))+[.!?]*\s*/g) || [t]).map(s => s.trim()).filter(Boolean);
-  // "Could you wait?" is a request; the model reads it as asking permission. Perception verbs keep the past-ability reading.
   const polite = s => { const m = s.match(/^could you (?:please )?(?!see|hear|tell that|believe|imagine|feel|smell|not\b)(.+)\?$/i); return m ? 'Please ' + m[1] + '.' : s; };
-  // Phrasebook first, sentence by sentence; machine translation otherwise.
   function translate(text, mt, keepRequests) {
     const ss = keepRequests ? split(text) : split(text).map(polite);
     text = ss.join(' ');

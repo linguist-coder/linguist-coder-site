@@ -1,15 +1,10 @@
-// Optional draft by an AI model with the user's own API key (README 2026-12-13: Claude Haiku on LH50, major errors 11.3% -> 1.3%).
-// The key goes from this browser straight to the provider's API; nothing passes through our server.
-// Providers (2026-12-15): Anthropic Claude Haiku 5.5 / OpenAI gpt-6-luna / Google gemini-3.5-flash-lite. Each uses its own default thinking level.
 (function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(); else root.AiDraft = factory(); })(this, function () {
-  // Same instructions for every provider (the measured Haiku version).
   const SYSTEM = `You translate short English texts into natural Japanese for a character-voice app. Later rules turn your Japanese into other speaking styles, so:
 - Translate each numbered sentence separately and return exactly one Japanese sentence per English sentence, in the same order.
 - Use the other sentences as context (who "she", "they", "it" refer to; idioms; what a short fragment means), but keep each sentence's content in its own translation.
 - Write plain polite Japanese (です・ます). No extra honorifics, no added words, no explanations.
 - Translate idioms by meaning, not word for word.
 - Leave out 私 / あなた / 彼 / 彼女 when a Japanese speaker would.`;
-  // Sentence count is checked after the reply (Anthropic accepts minItems only as 0 or 1).
   const SCHEMA = { type: 'object', properties: { ja: { type: 'array', items: { type: 'string' } } }, required: ['ja'], additionalProperties: false };
   const userText = en => en.map((s, i) => `${i + 1}. ${s}`).join('\n');
   const err = (data, res) => {
@@ -58,12 +53,9 @@
     },
   };
 
-  // また パスワードを 忘れて (LH23): a space between Japanese words later became 。.
   const clean = ja => String(ja).replace(/([^\x00-\x7f])[ 　]+(?=[^\x00-\x7f])/g, '$1').trim();
-  // 1時間後にhere来ます / 明日also (LH17, LH44): an English word left in the Japanese. Such a sentence keeps the built-in draft.
   const usable = ja => !!ja && !/(?:^|[^A-Za-z])[a-z]{2,}/.test(ja);
 
-  // Returns { ja: [...cleaned], tin, tout }.
   async function call(provider, en, key, fetchFn) {
     const p = PROVIDERS[provider]; if (!p) throw new Error('unknown provider ' + provider);
     const [url, o] = p.request(en, key);
@@ -76,7 +68,6 @@
     return { ja: ja.map(clean), tin: r.tin, tout: r.tout };
   }
   const translate = async (provider, en, key, fetchFn) => (await call(provider, en, key, fetchFn)).ja;
-  // Guess the provider from the key's shape (the user can still choose).
   const guess = key => /^sk-ant-/.test(key) ? 'anthropic' : /^AIza/.test(key) ? 'google' : /^sk-/.test(key) ? 'openai' : '';
   return { SYSTEM, SCHEMA, PROVIDERS, clean, usable, call, translate, guess };
 });
