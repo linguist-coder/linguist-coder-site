@@ -84,7 +84,7 @@ function show() {
   const opts = { mode: $('mode').value, emotion: $('emo').value };
   $('std').textContent = Pipeline.speak(lines, 'keitai', tk, opts).text;
   const out = Pipeline.speak(lines, voice, tk, opts), segs = out.segs; $('res').replaceChildren(); $('ch').replaceChildren(); const seen = new Set();
-  const TAG = { add: 'added', gloss: 'glossary (proposed)', you: 'speaking to', addr: 'speaking to', drop: 'left out' };
+  const TAG = { add: 'added', gloss: 'glossary', you: 'speaking to', addr: 'speaking to', drop: 'left out' };
   for (const g of segs) {
     if (g.o === undefined) { $('res').append(g.t); continue; }
     const m = document.createElement('mark'); m.textContent = g.t; m.title = g.n || ''; if (g.k === 'add' || g.k === 'gloss') m.className = g.k; if (g.t) $('res').append(m);
