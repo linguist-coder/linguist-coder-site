@@ -1,5 +1,21 @@
 [
  {
+  "path": "/2026/12/find-untranslated-english-pdf-images.html",
+  "title": "How to Find Untranslated English in PDF Images and Outlined Text",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "tags": [
+   "PDF",
+   "Localization",
+   "Python"
+  ],
+  "raw_sha256": "a9906921148efea05fbcee0badec15e4fea927cbca5caa9dae306903a90d942c",
+  "rewritten_sha256": "a9906921148efea05fbcee0badec15e4fea927cbca5caa9dae306903a90d942c",
+  "raw_len": 10492,
+  "images": {},
+  "file": "src/posts/2026/12/find-untranslated-english-pdf-images.html"
+ },
+ {
   "path": "/2026/12/indesign-data-merge-multiple-records.html",
   "title": "InDesign Data Merge: Multiple Records Grayed Out or One Record per Page",
   "published": "2026-12-28",

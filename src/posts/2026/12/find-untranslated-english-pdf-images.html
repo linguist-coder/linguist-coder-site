@@ -1,0 +1,109 @@
+---
+title: "How to Find Untranslated English in PDF Images and Outlined Text"
+date: 2026-12-30
+updated: 2026-12-30
+permalink: "/2026/12/find-untranslated-english-pdf-images.html"
+tags: ["PDF", "Localization", "Python"]
+layout: post.njk
+---
+<p>In the Hindi manual page below, two labels in the device diagram are still in English. So is the warning under it. When I extracted the text from the PDF, none of the three appeared. The labels are part of a picture, and the warning had been converted to outlines.</p>
+<p>I wrote a Python script that runs OCR on each page and draws red boxes around lines made up mostly of Latin letters. It works for translations into languages that don't use the Latin alphabet, such as Hindi, Arabic, or Japanese. Below are the script and what it found and missed in my tests.</p>
+<figure class="diagram native"><img src="/images/2026/12/find-untranslated-english-pdf-images/fig-marked.png" alt="A sample Hindi manual page with red boxes around Power button, Battery level, Do not cover the vents, a line with a web address, and the Linguist Coder logo." width="904" height="1012" loading="lazy"></figure>
+
+<p><em>I made this page for the test. The two English labels are part of a PNG image. The warning and the logo are outlines. The script marked five lines.</em></p>
+<p>The other two marks are the web address and the logo, which should stay as they are. You can tell the script to skip those.</p>
+<h2>Set up the script</h2>
+<p>I tested this on Windows 11 with Python 3.12. Open PowerShell in a new folder and check that Python 3.12 is installed:</p>
+<pre><code>py -3.12 --version
+</code></pre>
+<p>Create a virtual environment in that folder and install the packages:</p>
+<pre><code>py -3.12 -m venv venv
+</code></pre>
+<pre><code>.\venv\Scripts\python.exe -m pip install torch==2.14.0 transformers==5.22.2 safetensors==0.8.0 numpy==2.2.6 pillow==12.3.0 opencv-python-headless==5.0.0.93 pypdfium2==5.16.0
+</code></pre>
+<p>Then save <a href="https://github.com/linguist-coder/pdf-leftover-english-check/releases/latest/download/find_latin_text.py" target="_blank" rel="noopener">find_latin_text.py</a>, <a href="https://github.com/linguist-coder/pdf-leftover-english-check/releases/latest/download/demo-hi.pdf" target="_blank" rel="noopener">demo-hi.pdf</a>, and <a href="https://github.com/linguist-coder/pdf-leftover-english-check/releases/latest/download/keep.txt" target="_blank" rel="noopener">keep.txt</a> in the same folder.</p>
+<p>The OCR model is <a href="https://huggingface.co/Yesianrohn/OpenOCRv2" target="_blank" rel="noopener">OpenOCRv2</a>, released under the Apache 2.0 license. The script downloads the two model files on the first run, about 125 MB. The OCR runs on your computer, and your pages are not uploaded. You don't need a graphics card.</p>
+<p>The model comes with its own Python code, and <code>trust_remote_code=True</code> in the script allows that code to run. I had Claude read the two Python files the script loads. It found no network requests and no file writes in them. The script always loads that same revision of the model. After the first download, I also ran it with Hugging Face set to offline mode (<code>HF_HUB_OFFLINE=1</code>), and it worked.</p>
+<h2>Try the sample page</h2>
+<pre><code>.\venv\Scripts\python.exe find_latin_text.py demo-hi.pdf
+</code></pre>
+<p>This should mark the five lines in the picture above. The results go into a new folder, <code>demo-hi_latin</code>:</p>
+<ul>
+<li>One PNG per page, with red boxes around the lines to check.</li>
+<li><code>latin.csv</code>, with the page number, OCR score, text, and position of each line.</li>
+</ul>
+<p>If you run it again, the script creates <code>demo-hi_latin_2</code>, so old and new results don't mix.</p>
+<p>To check your own PDF, replace <code>demo-hi.pdf</code> with its name. Put the name in double quotes if it contains spaces. PNG and JPEG files work too.</p>
+<p>On my desktop PC (Core i5-12400, no GPU), three test pages took 3.0, 4.3, and 4.4 seconds. Starting the script takes a few more seconds.</p>
+<h2>How it decides</h2>
+<p>The script skips lines with an OCR score below 0.8. In the remaining lines, it counts the letters:</p>
+<pre><code>def is_latin(text):
+    letters = [c for c in text if c.isalpha()]
+    latin = [c for c in letters if &quot;LATIN&quot; in unicodedata.name(c, &quot;&quot;)]
+    return len(latin) &gt;= 2 and len(latin) &gt;= 0.6 * len(letters)
+</code></pre>
+<p>A line is marked if at least two of its letters are Latin and they make up at least 60% of all its letters. Digits and punctuation don't count, so <code>12 mm</code> is marked too.</p>
+<h2>Skip the names that should stay</h2>
+<p>The script can't tell a forgotten label from a brand name. Put the names, web addresses, and model numbers that should stay in a text file, one per line, and save it as UTF-8. This is <code>keep.txt</code> for the sample page:</p>
+<pre><code>Linguist Coder
+www.example.com
+</code></pre>
+<pre><code>.\venv\Scripts\python.exe find_latin_text.py demo-hi.pdf --ignore keep.txt
+</code></pre>
+<p>Now three lines are marked, and all three are leftover English. When I translated them and ran the script on the corrected page, it marked nothing.</p>
+<p>The script takes the listed names out of each line before it counts the letters. <code>Linguist Coder</code> alone is skipped, but <code>Linguist Coder Start</code> is still marked because <code>Start</code> remains. Capitalization doesn't matter. An entry won't match if a letter from A to Z or a digit comes right before or after it: <code>AB-123</code> does not match <code>AB-1234</code>. If a name is still marked, look in <code>latin.csv</code> to see how the OCR spelled it.</p>
+<h2>Results by language</h2>
+<p>I tested 14 languages with two kinds of pages. One had eight short English phrases between the translated lines. The other had no English at all, so every mark on it was a mistake.</p>
+<table style="border-collapse: collapse; margin: 1em 0px; overflow-wrap: break-word; width: 100%;">
+<thead>
+<tr>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Language</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">English phrases found</th>
+<th style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Marked by mistake on the page without English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Hindi, Bengali, Arabic, Thai, Japanese, Chinese (Simplified), Korean</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">8 of 8 in each</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">0 of 16 lines in each</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Hebrew, Tamil, Gujarati, Punjabi, Malayalam</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">8 of 8 in each</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">0 of 16 lines in each</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Greek</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">8 of 8</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">4 of 16 lines</td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">Russian</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">8 of 8</td>
+<td style="border: 1px solid rgb(204, 204, 204); padding: 8px; text-align: left;">10 of 30 lines</td>
+</tr>
+</tbody>
+</table>
+<p>These were clean pages with 8 to 16 pt type.</p>
+<p><strong>Russian and Greek.</strong> Some Russian words use only letters that look like Latin ones. The OCR read <code>НАСОС</code> (pump) and <code>МОСКВА</code> (Moscow) as Latin letters with scores up to 1.00, so a score limit can't remove them. I put such words on the Russian page on purpose. In Greek, the mistakes were headings in capital letters.</p>
+<p><strong>Hebrew, Tamil, Gujarati, Punjabi, and Malayalam.</strong> The model doesn't list these scripts as supported, and it doesn't list Greek either. In every one of these five except Punjabi, it misread some lines as Latin letters, with scores of 0.72 or lower. The 0.8 limit removed them. The English phrases on the 14 test pages scored 0.90 or higher. If you see false marks, you can raise the limit with <code>--min-score</code>, for example <code>--min-score 0.85</code>, but a higher limit can also hide real English.</p>
+<p><strong>German.</strong> This doesn't work between two languages that both use the Latin alphabet. On my German test page, the script marked all six lines, including the four in German.</p>
+<h2>What it found and missed</h2>
+<p><strong>Outlines from Illustrator.</strong> I converted English text to outlines in Illustrator 2027 and saved a PDF with Hindi and Arabic text around it. The script found all three pieces: 24 pt, 10 pt, and 20 pt rotated by 20 degrees.</p>
+<p><strong>Small text.</strong> I tested eight phrases at each size, in black Arial on white. On A4 and A3 pages, the script found all eight at every size I tested (4, 5, 6, 7, 8, and 10 pt). On an A0 page it missed all the 4 pt text and some of the 6 pt text. Raising <code>--dpi</code> didn't help, because the model resizes every page to 1,600 pixels on the long side before it looks for text. When I cut the A0 page into eight images and ran each one, it found everything.</p>
+<p><strong>Text over photos.</strong> I placed four English phrases over each of 10 photos and saved them as JPEGs at quality 50. It found all 40.</p>
+<p>It missed these:</p>
+<ul>
+<li>English inside a translated line. A Hindi sentence with the word <code>Start</code> in it was not marked, and neither was one with "Do not open the cover" in the middle, because less than 60% of the letters were Latin. I would also check the PDF's searchable text for these.</li>
+<li>A single letter, such as a callout "A".</li>
+<li>Parts of text set on a curve. From "Keep away from heat and water" it marked only "Keep" and "from".</li>
+</ul>
+<p>I still check the pictures by eye, starting with the ones the script marked.</p>
+<h2>What I haven't tested</h2>
+<ul>
+<li>Photos of real signs or product labels, and scanned paper. In my photo test, the text was added on the computer.</li>
+<li>PDFs exported from InDesign, and long real documents. My test pages came from Chrome and Illustrator.</li>
+<li>Vertical Japanese text, Traditional Chinese, and Tibetan.</li>
+<li>Mac, and computers with a GPU.</li>
+</ul>
