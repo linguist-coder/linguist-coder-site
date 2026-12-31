@@ -62,11 +62,13 @@
     const body = std.replace(/[。．！!]+$/, '');
     if (!/[。！？?]/.test(body) && /[をがに]くれ$/.test(body) && en.imperative) return body.replace(/くれ$/, 'ください') + '。';
     const dot = body.indexOf('。');
+    if (dot > 0 && /(?:ください|下さい|なさい|ちょうだい|くれ|お願いします|[てで])ね?$/.test(body)) return null;
     if (dot > 0 && en.imperative && !en.must && /,/.test(en.text) && !/[！？?]/.test(body.slice(0, dot))) {
       const h = repairCommand(en, body.slice(0, dot) + '。', tk, addr);
       return h ? h + body.slice(dot + 1) + '。' : null;
     }
     if (en.imperative && /^(please\s+)?(keep it down|keep your voices? down|keep the noise down|pipe down|hush|shush|quiet|hurry(?: up)?|get a move on|calm down|slow down|come on)\s*,\s*(?!you\b|and\b|then\b|please\b|or\b)[^,]*?(\b(is|are|was|were|has|have)\b|'s\b|'re\b)/i.test(String(en.text || '').trim()) && !/、/.test(body) && /[がは]/.test(body)) return null;
+    if (/^\s*break a leg\b/i.test(en.text || '') && /祈/.test(body)) return null;
     if (/[。！？?]/.test(body) || /(ください|下さい|なさい|ちょうだい|くれ|[てで]|ないで)$/.test(body)) return null;
     if (en.orElse && /(ないと|なければ|なきゃ|と、)/.test(body)) return null;
     const cut = en.must ? body.replace(/なければ(なりません|ならない|ならぬ|いけません|いけない)$/, '') : body;
@@ -289,7 +291,7 @@
     { en: /\bslow down\b/i, cue: /\b(road|street|car|drive|driving|driver|deer|curve|corner|bend|speed|school|crossing|bike|cycling|ride|riding|traffic|highway|intersection)\b/i, not: /\b(talk|talking|speak|speaking|eat|eating|breathe|breathing|read|reading)\b/i,
       ja: [[/ゆっくりして(?=ください|下さい|[。、！!]|$)/g, 'スピードを落として'], [/ゆっくりしなさい/g, 'スピードを落としなさい'], [/ゆっくりしろ/g, 'スピードを落とせ']] },
     { en: /\bside (entrance|door)\b/i, cue: /./, not: /\bfront (entrance|door)\b/i,
-      ja: [[/正面玄関|正面入口|正面の入り口|正面入り口/g, '横の入り口']] },
+      ja: [[/^(?!.*(?:横|脇|側面|通用口|勝手口))(.*?)(?:正面玄関|正面入口|正面の入り口|正面入り口)/, '$1横の入り口']] },
     { en: /\bhold\b/i, cue: /\bhold (the|that|this|a) (door|gate|ladder)\b/i, not: /^$/,
       ja: [[/(ドア|扉|門)を(?:握|持)ってくれませんか、/g, '$1を押さえてくれませんか？'], [/(ドア|扉|門)を(?:握|持)って/g, '$1を押さえて'], [/(ドア|扉|門)を開けて(?=くれ|もら|いただ|ください)/g, '$1を押さえて'], [/(ドア|扉|門|はしご|梯子)を待って/g, '$1を押さえて'],[/(ドア|扉|門|はしご|梯子)を待ち/g, '$1を押さえ'],
         [/保持して/g, '押さえて'], [/保持できます/g, '押さえられます'], [/保持できる/g, '押さえられる'], [/保持する/g, '押さえる'], [/保持し(?=[、ます])/g, '押さえ']] },
@@ -442,19 +444,19 @@
         const te = { い: 'って', き: 'いて', ぎ: 'いで', し: 'して', ち: 'って', に: 'んで', び: 'んで', み: 'んで', り: 'って' }[k] || k + 'て';
         return sep + p + 'は' + body + (k === 'い' && /[てで]$/.test(body) ? '' : te) + 'ください' + (end || '。'); }]] },
     { en: /^\s*you\s+[^,]+,\s*(?:and\s+)?I'?ll\s+[a-z]+/i, cue: /./, not: /\b(if|when|because|before|after)\b/i,
-      ja: [[/^(?!あなた|君)([^、。]+?[てで])、(?!私)([^、。]+?)ます([。！!]?)$/, 'あなたは$1ください、私が$2ます$3'],
+      ja: [[/^(?!あなた|君)([^、。]+?[てで])、(?![^。]*(?:私|僕|俺|自分))([^、。]+?)ます([。！!]?)$/, 'あなたは$1ください、私が$2ます$3'],
         [/^(?!あなた|君)([^、。]+?[てで])、私(?:が|は)([^、。]+?)ます([。！!]?)$/, 'あなたは$1ください、私が$2ます$3'],
         [/^(?:あなた|君)が([^、。]+?[てで])、私(?:が|は)([^、。]+?)ます([。！!]?)$/, 'あなたは$1ください、私が$2ます$3'],
-        [/^(?:あなた(?:が|は))?([^、。]+?[てで])くれたら、(?!私)([^、。]+?)ます([。！!]?)$/, 'あなたは$1ください、私が$2ます$3'],
-        [/^(?:あなた(?:が|は))?([^、。]+?)(し|っ|い|ん)(た|だ)ら、(?!私)([^、。]+?)ます([。！!]?)$/, (m, a, k, t, b, e) => 'あなたは' + a + k + (t === 'だ' ? 'で' : 'て') + 'ください、私が' + b + 'ます' + e],
-        [/^(あなた|君)は([^、。]+?[てで])、(?!私)([^、。]+?)ます([。！!]?)$/, 'あなたは$2ください、私が$3ます$4'],
+        [/^(?:あなた(?:が|は))?([^、。]+?[てで])くれたら、(?![^。]*(?:私|僕|俺|自分))([^、。]+?)ます([。！!]?)$/, 'あなたは$1ください、私が$2ます$3'],
+        [/^(?:あなた(?:が|は))?([^、。]+?)(し|っ|い|ん)(た|だ)ら、(?![^。]*(?:私|僕|俺|自分))([^、。]+?)ます([。！!]?)$/, (m, a, k, t, b, e) => 'あなたは' + a + k + (t === 'だ' ? 'で' : 'て') + 'ください、私が' + b + 'ます' + e],
+        [/^(あなた|君)は([^、。]+?[てで])、(?![^。]*(?:私|僕|俺|自分))([^、。]+?)ます([。！!]?)$/, 'あなたは$2ください、私が$3ます$4'],
         [/^(?:あなた|君)(?:が|は)([^、。]+?)([いきぎしちにびみりけめべえせねれげ])ます、私(?:は|が)([^、。]+?)ます([。！!]?)$/, (m, a, k, b, e) => {
           const te = { い: 'って', き: 'いて', ぎ: 'いで', し: 'して', ち: 'って', に: 'んで', び: 'んで', み: 'んで', り: 'って' }[k] || k + 'て';
           return 'あなたは' + a + (k === 'い' && /[てで]$/.test(a) ? '' : te) + 'ください、私が' + b + 'ます' + e; }],
         [/^(?:あなた|君)(?:が|は)([^、。]+?)([いきぎしちにびみりけめべえせねれげ])ます。私(?:は|が)([^、。]+?)ます([。！!]?)$/, (m, a, k, b, e) => {
           const te = { い: 'って', き: 'いて', ぎ: 'いで', し: 'して', ち: 'って', に: 'んで', び: 'んで', み: 'んで', り: 'って' }[k] || k + 'て';
           return 'あなたは' + a + (k === 'い' && /[てで]$/.test(a) ? '' : te) + 'ください、私が' + b + 'ます' + (e || '。'); }],
-        [/^(?!あなた|君)([^、。]+?)([いきぎしちにびみりけめべえせねれげ])ます。(?!私)([^、。]+?)ます([。！!]?)$/, (m, a, k, b, e) => {
+        [/^(?!あなた|君)(?![^。]*お願いします)([^、。]+?)([いきぎしちにびみりけめべえせねれげ])ます。(?![^。]*(?:私|僕|俺|自分))([^、。]+?)ます([。！!]?)$/, (m, a, k, b, e) => {
           const te = { い: 'って', き: 'いて', ぎ: 'いで', し: 'して', ち: 'って', に: 'んで', び: 'んで', み: 'んで', り: 'って' }[k] || k + 'て';
           return 'あなたは' + a + (k === 'い' && /[てで]$/.test(a) ? '' : te) + 'ください、私が' + b + 'ます' + (e || '。'); }],
         [/^(?:あなた|君)(?:が|は)([^、。]+?)([るうくぐすつぬぶむ])なら、私(?:は|が)([^、。]+?)ます([。！!]?)$/, (m, a, k, b, e) => {
@@ -650,7 +652,7 @@
     { en: /^\s*over to you\s*[.!]?\s*$/i, cue: /./, not: /^$/, ja: [[/^あなたに[。！!]?$/, 'あなたの番です。']] },
     { en: /\bpopping out\b/i, cue: /./, not: /^$/, ja: [[/(?:私は)?ちょうど飛び出しています/g, 'ちょっと出かけてきます'], [/飛び出しています/g, '出かけてきます']] },
     { en: /\bI'?ll be (\w+) minutes\b/i, cue: /./, not: /^$/, ja: [[/^(?:私は)?(\d+)\s?分です/, '$1分で済みます']] },
-    { en: /\bI'?m on my way\b/i, cue: /./, not: /^$/, ja: [[/(?:私は)?途中です/g, '今向かっています']] },
+    { en: /\bI'?m on my way\b/i, cue: /./, not: /^$/, ja: [[/(?<![うくぐすつぬぶむるの一-龠])(?:私は)?途中です/g, '今向かっています']] },
     { en: /\bcheers for the lift\b|\bthanks for the lift\b/i, cue: /./, not: /^$/, ja: [[/リフトに乾杯/g, '車で送ってくれてありがとう'], [/リフトをありがとう/g, '車で送ってくれてありがとう']] },
     { en: /,\s*love\s*[.!]?\s*$/i, cue: /./, not: /^$/, ja: [[/^夜、愛([。！!]?)$/, 'おやすみなさい$1'], [/、愛([。！!]?)$/, '$1']] },
     { en: /^\s*(please\s+)?stop \w+ing\b/i, cue: /./, not: /\b(let'?s|we)\b/i, ja: [[/のはやめましょう([。！!]?)$/, 'のはやめてください$1'], [/はやめましょう([。！!]?)$/, 'はやめてください$1']] },
@@ -672,8 +674,8 @@
     { en: /\btake the (washing|laundry) (off|in from) the line\b/i, cue: /./, not: /^$/, ja: [[/洗い流して/g, '洗濯物を取り込んで'], [/洗濯物をラインから外して/g, '洗濯物を取り込んで'], [/洗濯物を線から外して/g, '洗濯物を取り込んで']] },
     { en: /\bkeep it down\b/i, cue: /./, not: /^$/, ja: [[/^やめてください/, '静かにしてください'], [/^やめて/, '静かにして'], [/それを下げて/g, '静かにして'], [/下げておいて/g, '静かにして']] },
     { en: /^\s*well done on (your|the) /i, cue: /./, not: /^$/, ja: [[/^よくやった(.{1,12}?)([。！!]?)$/, '$1、よく頑張ったね$2'], [/^(.{1,12}?)、?よくやりました([。！!]?)$/, '$1、よく頑張りましたね$2']] },
-    { en: /\bI'?ll do the \w+/i, cue: /\b(chop|peel|slice|wash|dry|cut|onions?|carrots?|potatoes?|veg|vegetables|salad|dishes)\b/i, not: /^$/, ja: [[/(?:私が|私は)?([^、。]{1,6}?)を作ります/g, '$1は私がやります'], [/(?:私が|私は)?([^、。]{1,6}?)を作る/g, '$1は私がやる']] },
-    { en: /\brun (you |him |her |them |me |us )?a bath\b/i, cue: /./, not: /^$/, ja: [[/お風呂に入れ/g, 'お風呂を入れ'], [/お風呂を走らせ/g, 'お風呂を入れ'], [/風呂に入れ/g, '風呂を入れ']] },
+    { en: /\bI'?ll do the \w+/i, cue: /\b(chop|peel|slice|wash|dry|cut|onions?|carrots?|potatoes?|veg|vegetables|salad|dishes)\b/i, not: /^$/, ja: [[/(?<![がは][^、。]*)(?:私が|私は)?([^、。がは]{1,6}?)を作ります/g, '$1は私がやります'], [/(?<![がは][^、。]*)(?:私が|私は)?([^、。がは]{1,6}?)を作る/g, '$1は私がやる']] },
+    { en: /\brun (you |him |her |them |me |us )?a bath\b/i, cue: /./, not: /^$/, ja: [[/(?<!を[^、。]*)お風呂に入れ(?!る?よう|ませ|な[いか])/g, 'お風呂を入れ'], [/お風呂を走らせ/g, 'お風呂を入れ'], [/(?<!を[^、。]*|お)風呂に入れ(?!る?よう)/g, '風呂を入れ']] },
     { en: /\bchippy\b/i, cue: /./, not: /^$/, ja: [[/チッピー/g, 'フィッシュアンドチップスの店'], [/チッピ/g, 'フィッシュアンドチップスの店']] },
     { en: /\bfold (the |in the )?[\w ]{1,20}? into\b/i, cue: /\b(mixture|batter|dough|cream|egg whites?|flour|bowl)\b/i, not: /^$/, ja: [[/を混合物に入れ/g, 'を生地にさっくり混ぜ'], [/を混合物に折り込/g, 'を生地にさっくり混ぜ込'], [/を混合物に折りたた/g, 'を生地にさっくり混ぜ込']] },
     { en: /\breach (?:the |that |this |my |your |a |an |some )?[\w ]{1,20}? (?:down )?for me\b/i, cue: /./, not: /^$/, ja: [[/にたどり着けますか/g, 'を取ってもらえますか'], [/にたどり着ける/g, 'を取ってもらえる'], [/に手が届きますか/g, 'を取ってもらえますか'], [/に届きますか/g, 'を取ってもらえますか']] },
@@ -898,7 +900,7 @@
     { en: /\bgive (?:my|our) (?:best|regards) to\b/i, cue: /./, not: /^$/, ja: [[/に(?:私の)?最善を尽くして/g, 'によろしく伝えて'], [/に(?:私の)?最善を(?:与えて|伝えて)/g, 'によろしく伝えて']] },
     { en: /\b(?:take|taking|took|taken) (?:the|our|my|your) (?:post|mail|parcels?) in\b/i, cue: /./, not: /^$/, ja: [[/投稿して/g, '郵便物を預かって'], [/投稿する/g, '郵便物を預かる'], [/ポストを取り込んで/g, '郵便物を預かって']] },
     { en: /\b(?:nip|pop)(?:ping|ped|s)? (?:out|down|over|round) (?:to the shop )?for\b/i, cue: /./, not: /\bfor (?:lunch|dinner|breakfast|tea|a bite|a meal|a drink|a pint|a coffee|a walk)\b/i, ja: [[/([^、。]{1,10}?)を食べに行(?=って|き|く|け)/g, '$1を買いに行'], [/([^、。]{1,10}?)を食べに出かけ/g, '$1を買いにちょっと出かけ'], [/([^、。]{1,10}?)のために出かけ/g, '$1を買いにちょっと出かけ']] },
-    { en: /\bchips\b/i, cue: /./, not: /\b(computer|micro ?chips|poker|casino|silicon|chocolate chips|wood ?chips|bargaining|crisps|tortilla|paint chips|blue[- ]chips?|fish (?:and|&|n'?) chips)\b/i, ja: [[/(?<![ァ-ヶー])チップス?(?![ァ-ヶー])/g, 'フライドポテト']] },
+    { en: /\bchips\b/i, cue: /./, not: /\b(computer|micro ?chips|poker|casino|silicon|chocolate chips|wood ?chips|bargaining|crisps|tortilla|paint chips|blue[- ]chips?|fish (?:and|&|n'?) chips)\b/i, ja: [[/(?<![ァ-ヶー]|アンド・)チップス?(?![ァ-ヶー])/g, 'フライドポテト']] },
     { en: /\bleave (?:the |your |it |them )?\w*\s?to simmer\b/i, cue: /./, not: /^$/, ja: [[/([^、。]{1,10}?)をそのままにしておき/g, '$1を弱火で煮込んでおき'], [/([^、。]{1,10}?)をそのままにしておいて/g, '$1を弱火で煮込んでおいて'], [/([^、。]{1,10}?)をそのままにして/g, '$1を弱火で煮込んで']] },
     { en: /\bwho'?s been at (?:my|the|our|your|his|her) \w+/i, cue: /./, not: /^$/, ja: [[/([^、。]{1,14}?)に行ったのは(誰|どなた)/g, '$1を食べたのは$2'], [/([^、。]{1,14}?)にいたのは(誰|どなた)/g, '$1を食べたのは$2']] },
     { en: /\bnippy\b/i, cue: /./, not: /\b(car|dog|little runner|scooter)\b/i, ja: [[/外出していますよね/g, '外は肌寒いですよね'], [/外出してるよね/g, '外は肌寒いよね'], [/外出しているよね/g, '外は肌寒いよね'], [/気まぐれです/g, '肌寒いです'], [/気まぐれだ/g, '肌寒い'], [/気まぐれ/g, '肌寒い'], [/ニッピー(?:です)?/g, '肌寒いです']] },
@@ -985,7 +987,7 @@
     { en: /^\s*can i nip (?:next door|round|over)\b/i, cue: /./, not: /^$/, ja: [[/隣の(?:ドア|家)を挟んで(?:もらえますか|くれませんか|もいいですか|いいですか)[？?]$/, '隣に行ってきてもいいですか？']] },
     { en: /\b(does|do) (?:a |an |some )?(lovely|great|good|nice|brilliant|cracking|smashing|gorgeous|decent) \w+/i, cue: /\b(takeaway|chippy|caf[eé]|bakery|restaurant|pub|diner)\b/i, not: /^$/, ja: [[/は、(?:素晴らしい|すばらしい|おいしい|美味しい|素敵な|すてきな)([^、。！!？?]{1,10}?)です([。！!]?)$/, 'は$1がおいしいです$2'], [/は、(?:素晴らしい|すばらしい|おいしい|美味しい|素敵な|すてきな)([^、。！!？?]{1,10}?)だ([。！!]?)$/, 'は$1がおいしい$2']] },
     { en: /\bhold the (?:lid|pan|bowl|jar|bag|ladder)\b/i, cue: /./, not: /^$/, ja: [[/(蓋|ふた)をして(?=くれ|もら|いただ|くださ)/g, '$1を押さえて'], [/(はしご|梯子)を持って(?=くれ|もら|いただ|くださ)/g, '$1を押さえて']] },
-    { en: /\bthe big light\b/i, cue: /./, not: /^$/, ja: [[/(?:大きな|大きめの|大型の)(?:ライト|照明|光|明かり)/g, '部屋の電気']] },
+    { en: /\bthe big light\b/i, cue: /./, not: /\b(?:ceilings?|overhead)\b/i, ja: [[/(?<!天井の)(?:大きな|大きめの|大型の)(?:ライト|照明|光|明かり)/g, '部屋の電気']] },
     { en: /\b(?:been |was |were |am |are |is )?on (?:your|my|his|her|our|their) feet all day\b/i, cue: /./, not: /^$/, ja: [[/一日中(?:立ち上がって|足で立って|足の上に)い(ます|る)/g, (m, a) => '一日中立ちっぱなし' + (a === 'ます' ? 'でした' : 'だった')], [/一日中立ち上がっていました/g, '一日中立ちっぱなしでした'], [/一日中立ち上がっていた/g, '一日中立ちっぱなしだった']] },
     { en: /\bfront room\b/i, cue: /./, not: /^$/, ja: [[/(?:前の|正面の|表の|フロント)(?:部屋|ルーム)/g, '居間']] },
     { en: /\b(?:pop|nip)(?:ping|ped|s)? (?:round|over) to [A-Z][a-z]+(?<!ce|se|ze|xe)'s\b/, cue: /./, not: /^$/, ja: [[/([ァ-ヴー]{2,})ズ(?:に|へ)/g, '$1のところに']] },
@@ -1030,7 +1032,7 @@
     { en: /\b(?:pop|nip)(?:ping|ped|s)? (?:round|over) to [A-Z][a-z]*(?:ce|se|ze|xe)'s\b/, cue: /./, not: /^$/, ja: [[/([ァ-ヴー]{2,}[スズ])ズ(?:に|へ)(?!の)/g, '$1のところに'], [/([ァ-ヴー]{2,}ス)(?:に|へ)(?!の)/g, '$1のところに']] },
     { en: /\bleave (?:the |your |that )?[\w-]+(?: [\w-]+)? to thicken\b/i, cue: /./, not: /^$/, ja: [[/を ?(?:(\d+) ?(分|秒)間?)?とろみをつけたままにして/g, (m, n, u) => 'にとろみがつくまで' + (n ? n + u + 'ほど' : '') + '置いて'], [/を ?(?:(\d+) ?(分|秒)間?)?とろみをつけたままにし/g, (m, n, u) => 'にとろみがつくまで' + (n ? n + u + 'ほど' : '') + '置き'], [/とろみをつけたままにして/g, 'とろみがつくまで置いて']] },
     { en: /\b(?:the )?fuse (?:went|has gone|'s gone|blew|has blown)\b/i, cue: /./, not: /^$/, ja: [[/ヒューズは(今朝|昨夜|今日|さっき)?(キッチン|台所|風呂場|浴室|居間|寝室)?(?:に|で)?行きました/g, (m, t, r) => (t ? t : '') + (r ? r + 'の' : '') + 'ヒューズが飛びました'], [/ヒューズが(?:行きました|去りました|なくなりました)/g, 'ヒューズが飛びました'], [/ヒューズが(?:行った|去った)/g, 'ヒューズが飛んだ']] },
-    { en: /\bpacked lunch(?:es)?\b/i, cue: /./, not: /^$/, ja: [[/自分(?:だけ)?の(?:ランチ|昼食|お昼)を作/g, '自分でお弁当を作'], [/(?:自分だけの|詰めた|パックされた|パック ?)?(?:ランチ|昼食|お昼)(?:ボックス)?(?=を|が|は|も|の|、|。|$)/g, 'お弁当']] },
+    { en: /\bpacked lunch(?:es)?\b/i, cue: /./, not: /^$/, ja: [[/自分(?:だけ)?の(?:ランチ|昼食|お昼)を作/g, '自分でお弁当を作'], [/(?:自分だけの|詰めた|パックされた|パック ?)?(?:ランチ|昼食|お昼)(?:ボックス)?(?!のお?弁当)(?=を|が|は|も|の|、|。|$)/g, 'お弁当']] },
     { en: /\b(?:i'll|i will|let me|i'm going to) lock up\b/i, cue: /./, not: /^$/, ja: [[/私が(?:ロック|ロックアップ|施錠)し(ます|よう|ておく)/g, '私が戸締まりをし$1'], [/私が(?:ロック|施錠)する/g, '私が戸締まりをする']] },
     { en: /\bon (?:your|my|his|her|our|their) feet all (?:afternoon|morning|evening|night|week)\b/i, cue: /./, not: /^$/, ja: [[/(午後|午前|朝|夕方|夜|一晩|今週)(?:中)?ずっと立ち上がってい(ます|る)/g, (m, t, e) => t + 'ずっと立ちっぱなし' + (e === 'ます' ? 'でした' : 'だった')]] },
     { en: /\bwho'?s been at (?:my|the|our|your) (?:biscuit|cookie|sweet|chocolate|cake)s? tin\b/i, cue: /./, not: /^$/, ja: [[/(ビスケット|クッキー|お菓子|チョコレート|ケーキ)缶を食べた/g, '$1缶から$1を食べた']] },
@@ -1230,7 +1232,7 @@
     { en: /\btoilet won'?t stop running\b/i, cue: /./, not: /^$/, ja: [[/トイレ(?:が|は)止まり(ません)/g, 'トイレの水が止まり$1'], [/トイレ(?:が|は)止まらない/g, 'トイレの水が止まらない']] },
     { en: /\b(?:tree|fence|shed|sign|bin|ladder)s?[^.]{0,25}? fell over\b/i, cue: /./, not: /^$/, ja: [[/は風になびき(ました|た)/g, 'が風で倒れ$1'], [/は倒れ(ました|た)/g, 'が倒れ$1']] },
     { en: /\b(?:hung|hanged) (?:the|my|your) (?:washing|laundry|clothes)\b/i, cue: /./, not: /^$/, ja: [[/を線に掛け/g, 'を物干しに干し']] },
-    { en: /\bsee you in the morning\b/i, cue: /./, not: /^$/, ja: [[/(?:また、?)?(?:明日の)?朝(?:に)?(?:また)?お?会い(?:しましょう|ましょう)/g, 'また朝に'], [/(?:また)?(?:明日の)?朝に(?:また)?会おう/g, 'また朝に']] },
+    { en: /\bsee you in the morning\b/i, cue: /./, not: /^$/, ja: [[/(?<!明日の)(?:また、?)?(?<!明日の)朝(?:に)?(?:また)?お?会い(?:しましょう|ましょう)/g, 'また朝に'], [/(?:また)?(?:明日の)?朝に(?:また)?会おう/g, 'また朝に']] },
     { en: /\bteething\b/i, cue: /./, not: /^$/, ja: [[/歯が生えて(?:いる|います|いて)(ので|ため|から)/g, 'ちょうど歯が生え始める時期な$1'], [/時期なため/g, '時期のため'], [/時期なから/g, '時期だから'], [/歯が生えて(いる|います)/g, '歯が生え始めて$1']] },
     { en: /\bhelp me (?:choose|pick)\b/i, cue: /./, not: /\bhow to\b/i, ja: [[/の選び方を教えて(?:ください|くださいませんか|もらえますか|いただけますか)[。？?]?$/, 'を選ぶのを手伝ってもらえますか？']] },
     { en: /\bburn(?:ed|t) the (?:toast|cake|rice|dinner|pie|bread|cookies|biscuits|onions)\b/i, cue: /./, not: /^$/, ja: [[/を(もう一度|再び|また)?焼(?:きました|いた|いてしまいました)/g, (m, a) => 'を' + (a ? 'また' : '') + '焦がしてしまいました']] },
@@ -1264,7 +1266,7 @@
     { en: /^\s*(?:[a-z]+,\s*)?could you\b|^\s*can you\b[^?]*\b(?:for me|louder|slower|slowly|please|more clearly|quieter|quietly)\b/i, cue: /\?\s*$/, not: /^$/, ja: [[/(話せ|運べ|持て|読め|書け|直せ|動かせ|貸せ|送れ|洗え|呼べ|待て|手伝え|作れ|買え|歌え)ますか([？?])$/, (m, v, q) => ({ 話せ: '話して', 運べ: '運んで', 持て: '持って', 読め: '読んで', 書け: '書いて', 直せ: '直して', 動かせ: '動かして', 貸せ: '貸して', 送れ: '送って', 洗え: '洗って', 呼べ: '呼んで', 待て: '待って', 手伝え: '手伝って', 作れ: '作って', 買え: '買って', 歌え: '歌って' }[v] + 'もらえますか' + q)]] },
     { en: /\b(?:got|get|getting|gave me|given) a (?:parking|speeding) ticket\b/i, cue: /./, not: /\bmachine\b/i, ja: [[/駐車(?:券|チケット|違反切符)を(?:手に入れ|受け取り|取り|もらい|切られ)(?:まし)?た/g, '駐車違反の切符を切られました'], [/(?:スピード|速度)違反(?:の)?(?:切符|チケット|券)を(?:手に入れ|受け取り|もらい)(?:まし)?た/g, 'スピード違反の切符を切られました']] },
     { en: /\b(?:brought|gave|served) (?:us|me|them) the wrong (?:order|dish|meal|food)\b/i, cue: /./, not: /^$/, ja: [[/(?:私たちに|私に)?間違った(?:注文|料理|食事)を(?:もたらしました|持ってきました|持って来ました|くれました|出しました|渡しました)/g, '注文と違うものを持ってきました']] },
-    { en: /\b(?:close|shut|lock) the (?:gate|door) behind you\b/i, cue: /./, not: /^$/, ja: [[/^(?:後から、|後ろの|あなたの後ろの|背後の|後ろで)?(門|ゲート|ドア|扉)を(?:後ろで)?/, '通ったら、$1を']] },
+    { en: /\b(?:close|shut|lock) the (?:gate|door) behind you\b/i, cue: /./, not: /^$/, ja: [[/^(?:後から、|後ろの|あなたの後ろの|背後の|後ろで)?(門|ゲート|ドア|扉)を(?!通)(?:後ろで)?/, '通ったら、$1を']] },
     { en: /\bstart (?:(?:the )?[a-z]+ )?without (?:me|us)\b/i, cue: /./, not: /\b(?:don't|didn't|did|will they|can't)\b/i, ja: [[/私(?:たち)?(?:なしで|抜きで)([^、。]{1,8})を始め(?:ます|てください|て)/g, '先に$1を始めていてください']] },
     { en: /\b(?:password|code|pin|card|key) (?:doesn't|does not|didn't|isn't|won't) work(?:ing)?\b/i, cue: /./, not: /^$/, ja: [[/(パスワード|コード|暗証番号|カード|鍵|キー)(?:は|が)(?:機能しません|機能していません|動作しません|働きません)/g, '$1が使えません']] },
     { en: /^\s*(?:yes, |sure, )?you can (?:leave|sit|use|borrow|stay|park|keep|take|come in|go home|put)\b/i, cue: /./, not: /\bsee\b/i, ja: [[/(置いておく|置く|座る|使う|使用する|借りる|泊まる|滞在する|駐車する|停める|持っていく|取る|入る|帰る)ことができます/g, (m, v) => ({ 置いておく: '置いておいて', 置く: '置いて', 座る: '座って', 使う: '使って', 使用する: '使って', 借りる: '借りて', 泊まる: '泊まって', 滞在する: '泊まって', 駐車する: '停めて', 停める: '停めて', 持っていく: '持っていって', 取る: '取って', 入る: '入って', 帰る: '帰って' }[v] + 'いいですよ')]] },
@@ -1443,7 +1445,7 @@
     { en: /\block (?:is|was) (?:a bit |very |really )?(?:stiff|stuck|broken)\b/i, cue: /./, not: /^$/, ja: [[/ロック(?=が|は)/g, '鍵'], [/鍵(が|は)(?:固い|硬い)(?:です)?/g, '鍵$1固くて回しにくいです']] },
     { en: /\bin (?:the|my|his|her|our) study\b/i, cue: /\b(?:bed|desk|sofa|lamp|window|books?|chair|fire|sitting|is|are|left)\b/i, not: /\b(?:participants?|patients|results?|found|university|case study|published)\b/i, ja: [[/研究(?:の中)?(?:では|で|に|には|室に|室には)(?=[^、。]*(?:あり|い(?:ます|る)|ベッド))/g, '書斎に'], [/研究(?=に|で)/g, '書斎']] },
     { en: /^\s*is it (?:very )?far to\b/i, cue: /./, not: /^$/, ja: [[/^([^、。]+?)に(?:は)?遠い/, '$1まで遠い']] },
-    { en: /\b(?:hang|hung|hanging|hangs)(?: out)? (?:the|my|our|your) (?:washing|laundry|sheets|clothes)\b/i, cue: /./, not: /^$/, ja: [[/外で(洗濯物|服|シーツ)を(?:掛け|かけ|吊るし|ぶら下げ)/g, '外に$1を干し'], [/(洗濯物|服|シーツ)を(外に)?(?:掛け|かけ|吊るし|ぶら下げ)/g, (m, a, b) => a + 'を' + (b || '') + '干し']] },
+    { en: /\b(?:hang|hung|hanging|hangs)(?: out)? (?:the|my|our|your) (?:washing|laundry|sheets|clothes)\b/i, cue: /./, not: /^$/, ja: [[/外で(洗濯物|服|シーツ)を(?:掛け|かけ|吊るし|ぶら下げ)/g, '外に$1を干し'], [/(洗濯物|服|シーツ)を(外に)?(?:掛け|かけ|吊るし|ぶら下げ)(?!て(?:干|乾))/g, (m, a, b) => a + 'を' + (b || '') + '干し']] },
     { en: /\bbatter(?:y|ies)\b/i, cue: /\b(?:watch|clock|torch|remote|radio|smoke alarm|doorbell|toy)\b/i, not: /^$/, ja: [[/バッテリー/g, '電池']] },
     { en: /\btoo dark (?:for reading|to read)\b/i, cue: /./, not: /^$/, ja: [[/暗すぎて読むことができません/g, '暗すぎて本が読めません'], [/暗すぎて読めません/g, '暗すぎて本が読めません'], [/読書には暗すぎます/g, '暗すぎて本が読めません']] },
     { en: /\b(?:bread|cake|rolls|pie|biscuits) (?:was|were) baked\b/i, cue: /./, not: /\bby\b/i, ja: [[/^(パン|ケーキ|パイ|ビスケット|ロールパン)は([^、。]*?)焼きました/, '$1は$2焼いたものです'], [/^(パン|ケーキ|パイ|ビスケット|ロールパン)は([^、。]*?)焼かれました/, '$1は$2焼いたものです']] },
@@ -1463,7 +1465,7 @@
     { en: /\b(?:ran|runs|run) (?:under|behind) (?:the|my|our) (?:fridge|sofa|bed|table|cupboard|cooker|car|shed|chair|wardrobe)\b/i, cue: /./, not: /^$/, ja: [[/の(下|後ろ)(?:を|で)(?:走りました|走った)/g, 'の$1に駆け込みました'], [/の(下|後ろ)に(?:走りました|走った)/g, 'の$1に駆け込みました']] },
     { en: /\bnervous about\b/i, cue: /./, not: /^$/, ja: [[/(面接|試験|テスト|発表|スピーチ|手術|試合|結婚式)に不安です/g, '$1のことで緊張しています'], [/(面接|試験|テスト|発表|スピーチ|手術|試合|結婚式)に(?:ついて)?(?:神経質|緊張)(?:です|しています)/g, '$1のことで緊張しています']] },
     { en: /\b(?:he|she|they|dad|mum)(?:'s|'re| is| are) peeling\b/i, cue: /./, not: /\b(?:tomorrow|later|tonight)\b/i, ja: [[/皮を(?:むきます|剥きます|むく|剥く)(?=。|$)/g, '皮をむいています']] },
-    { en: /\b(?:two )?different (?:socks|shoes|gloves)\b/i, cue: /\b(?:wear|wears|wearing|wore)\b/i, not: /^$/, ja: [[/(?:(?:2|二) *(?:つ|足|種類)の)?(?:異なる|違う)(靴下|ソックス|靴|手袋)を/g, '左右違う$1を']] },
+    { en: /\b(?:two )?different (?:socks|shoes|gloves)\b/i, cue: /\b(?:wear|wears|wearing|wore)\b/i, not: /^$/, ja: [[/(?<!左右[^、。]{0,4})(?:(?:2|二) *(?:つ|足|種類)の)?(?:異なる|違う)(靴下|ソックス|靴|手袋)を/g, '左右違う$1を']] },
     { en: /\bqueue for (?:the )?tickets\b/i, cue: /./, not: /^$/, ja: [[/チケットの(?:列|行列|キュー)/g, 'チケットを買う列']] },
     { en: /\b(?:broke|broken) (?:my|his|her|your) (?:sunglasses|glasses|headphones)\b/i, cue: /./, not: /^$/, ja: [[/(サングラス|メガネ|眼鏡|ヘッドフォン|ヘッドホン)を(?:割り|破り)ました/g, '$1を壊しました'], [/(サングラス|メガネ|眼鏡|ヘッドフォン|ヘッドホン)を(?:割った|破った)/g, '$1を壊した']] },
     { en: /\b(?:radio|tv|television|lamp|torch|toaster|heater|clock|phone|printer|fan|camera|iron|hairdryer)\b[^.,]* (?:doesn't|does not|didn't|isn't) work(?:ing)?\b/i, cue: /./, not: /^$/, ja: [[/(?:もう)?機能しません/g, (m) => (m.startsWith('もう') ? 'もう' : '') + '動きません'], [/(?:もう)?機能していません/g, (m) => (m.startsWith('もう') ? 'もう' : '') + '動いていません']] },
@@ -1487,7 +1489,7 @@
     { en: /\bglasses\b/i, cue: /\b(?:sink|dishwasher|wine|cupboard|tray|champagne|beer|dirty|wash)\b/i, not: /\b(?:sun|reading|wears?|wearing|my|his|her|your|pair of) ?glasses\b/i, ja: [[/メガネ|眼鏡/g, 'グラス']] },
     { en: /^\s*it(?:'s| is) (?:much |a bit )?(?:warmer|cooler|quieter|colder|drier|nicer) (?:inside|outside|upstairs|downstairs|here|in here)\b/i, cue: /./, not: /\bthan\b/i, ja: [[/^(中|外|室内|二階|2階|1階|一階|ここ|こちら)(?:は|が)(暖かい|温かい|涼しい|静か|寒い)(?=です|だ)/, '$1のほうが$2']] },
     { en: /\byou(?:'ve got| have) something on your\b/i, cue: /./, not: /^$/, ja: [[/^(?:あなたの)?([^、。]+?)に(?:は)?何か(?:が)?あります/, '$1に何か付いています']] },
-    { en: /\b(?:lamp|light|mirror|carpet|rug|clock|picture|shoes) in the hall\b|\bhanging (?:a|the) (?:picture|mirror) in the hall\b/i, cue: /./, not: /\b(?:concert|school|village|town|sports) hall\b/i, ja: [[/ホール/g, '玄関']] },
+    { en: /\b(?:lamp|light|mirror|carpet|rug|clock|picture|shoes) in the hall\b|\bhanging (?:a|the) (?:picture|mirror) in the hall\b/i, cue: /./, not: /\b(?:concert|school|village|town|sports) hall\b/i, ja: [[/(?<!玄関)ホール/g, '玄関']] },
     { en: /^\s*can you (?:explain|repeat|say|show)\b[^?]*\bagain\b/i, cue: /./, not: /^$/, ja: [[/説明できますか/g, '説明してくれますか'], [/繰り返せますか|繰り返すことができますか/g, '繰り返してくれますか'], [/言えますか/g, '言ってくれますか'], [/見せられますか/g, '見せてくれますか']] },
     { en: /\bon the back of (?:the|a|my|your) chair\b/i, cue: /./, not: /^$/, ja: [[/椅子の(?:後ろ|裏|背中)に(?:あります|います)/g, '椅子の背に掛かっています']] },
     { en: /\b(?:broke|broken|break|bit|bite|painted|cut) (?:a|my|her|his|your) (?:finger)?nails?\b/i, cue: /./, not: /\b(?:hammer|wall|wood)\b/i, ja: [[/釘/g, '爪']] },
@@ -1499,7 +1501,7 @@
     { en: /\bdry (?:your|my|his|her) (?:hands|face|feet) (?:on|with)\b/i, cue: /./, not: /^$/, ja: [[/(手|顔|足)を乾かして/g, '$1を拭いて'], [/(手|顔|足)を乾かし/g, '$1を拭き']] },
     { en: /\b(?:music|noise|sound|smell) (?:is|was) coming from\b/i, cue: /./, not: /^$/, ja: [[/(音楽|騒音|音)(は|が)([^、。]+?)から来て/g, '$1$2$3から聞こえて'], [/(におい|匂い|臭い)(は|が)([^、。]+?)から来て/g, '$1$2$3からして']] },
     { en: /\bthank(?:s| you) for (?:your visit|visiting)\b/i, cue: /./, not: /\b(?:website|site|page)\b/i, ja: [[/(?:ご)?訪問(?:、|を|いただき|していただき)?ありがとう/g, '来てくれてありがとう']] },
-    { en: /\brang (?:once|twice|three times|again)\b/i, cue: /\b(?:post|delivery|neighbour|driver|visitor)\w*\b/i, not: /\bbell\b/i, ja: [[/(\d|二|三|一)( ?)(回|度)鳴らし/g, 'ベルを$1$3鳴らし']] },
+    { en: /\brang (?:once|twice|three times|again)\b/i, cue: /\b(?:post|delivery|neighbour|driver|visitor)\w*\b/i, not: /\bbell\b/i, ja: [[/(?<!(?:ベル|呼び鈴|チャイム|インターホン|ブザー)を ?)(\d|二|三|一)( ?)(回|度)鳴らし/g, 'ベルを$1$3鳴らし']] },
     { en: /\b(?:sat|sitting|sit) next to [^.,]+ on the (?:plane|train|bus|flight|coach)\b/i, cue: /./, not: /^$/, ja: [[/(飛行機|電車|列車|バス|フライト|機内)の([^、。]+?)の隣に/g, '$1で$2の隣に']] },
     { en: /\bsnor(?:e|es|ed|ing)\b/i, cue: /./, not: /^$/, ja: [[/いびきをかいで(?=い|る)/g, 'いびきをかいて'], [/いびきをかぎ/g, 'いびきをかき'], [/いびきをします/g, 'いびきをかきます']] },
     { en: /^\s*my \w+ snores\b/i, cue: /./, not: /^$/, ja: [[/いびきをかいています/g, 'いびきをかきます']] },
@@ -1735,7 +1737,7 @@
     if (/^how\s+(long|far)\b/i.test(enText.trim())) { const b = fixed || std, s = b.replace(/^([^、。！!？?]*[^、。！!？?\s])は([？?])$/, (m, a, q) => /(どのくらい|どれくらい|どれだけ|何|いつ|いくら)/.test(a) ? m : a + 'はどのくらいですか' + q); if (s !== b) fixed = s; }
     if (tk && /^will you\s+(?!(be|go|come|stay|need|have|want|still|ever|really|also|like|know|see)\b)\w+\s+(?:(?:out|up|off|away|down|back|in|on)\s+)?(?:(this|that|these|those|the|my|me|it|them|him|her|us|our|your|his|their|some|a|an)|(?<=\b(?:up|out|off|away|down|back|in)\s)(when|before|after|while|tonight|today|later|tomorrow))\b[^?]*\?\s*$/i.test(enText.trim())) {
       const b = fixed || std, qm = (b.match(/[？?]$/) || ['？'])[0], t = tk.tokenize(b.replace(/(?<=[うくぐすつぬぶむるた])の?[？?]$/, '').replace(/[？?]$/, '')), n = t.length;
-      if (n >= 3 && t[n - 1].surface_form === 'か' && t[n - 2].surface_form === 'ます' && t[n - 3].pos === '動詞' && t[n - 3].conjugated_form === '連用形' && (t[n - 3].pos_detail_1 !== '非自立' || /^(来る|くる)$/.test(t[n - 3].basic_form)) && !(n >= 4 && /^[てで]$/.test(t[n - 4].surface_form) && !/^(来る|くる)$/.test(t[n - 3].basic_form))) {
+      if (n >= 3 && t[n - 1].surface_form === 'か' && t[n - 2].surface_form === 'ます' && t[n - 3].pos === '動詞' && t[n - 3].conjugated_form === '連用形' && !/^(?:できる|出来る|願える|頼める)$/.test(t[n - 3].basic_form) && (t[n - 3].pos_detail_1 !== '非自立' || /^(来る|くる)$/.test(t[n - 3].basic_form)) && !(n >= 4 && /^[てで]$/.test(t[n - 4].surface_form) && !/^(来る|くる)$/.test(t[n - 3].basic_form))) {
         const x = Voice.te(t[n - 3].basic_form, t[n - 3].conjugated_type);
         if (x) fixed = t.slice(0, n - 3).map(z => z.surface_form).join('') + x + 'くれますか' + qm;
       } else if (n >= 2 && t[n - 1].pos === '動詞' && t[n - 1].conjugated_form === '基本形' && t[n - 1].pos_detail_1 !== '非自立' && !/^[てで]$/.test(t[n - 2].surface_form)) {
@@ -1751,7 +1753,7 @@
         if (r) fixed = t.slice(0, n - 2).map(z => z.surface_form).join('') + r + 'ましょうか' + (m[4] || '？');
       }
     }
-    if (/^would you mind\s+\w+ing\b/i.test(enText.trim())) { const b = fixed || std, s = b.replace(/([てで])(?:も)?(?:よろしい|いい|構いません)(?:です)?か([？?]?)$/, '$1くれませんか$2'); if (s !== b) fixed = s; }
+    if (/^would you mind\s+\w+ing\b/i.test(enText.trim())) { const b = fixed || std, s = b.replace(/(?<!お願いし|もらっ|いただい|頼ん)([てで])(?:も)?(?:よろしい|いい|構いません)(?:です)?か([？?]?)$/, '$1くれませんか$2'); if (s !== b) fixed = s; }
     if (tk && /^would you mind\s+\w+ing\b/i.test(enText.trim())) {
       const b = fixed || std, qm = (b.match(/[？?]$/) || ['？'])[0], t = tk.tokenize(b.replace(/[？?]$/, '')), n = t.length;
       if (n >= 4 && t[n - 1].surface_form === 'か' && t[n - 2].surface_form === 'ん' && t[n - 3].surface_form === 'ませ' && t[n - 4].pos === '動詞' && t[n - 4].conjugated_form === '連用形' && t[n - 4].pos_detail_1 !== '非自立') {
@@ -1774,7 +1776,7 @@
     if (/\bgood morning[.!]*\s*$/i.test(enText) && /^(joutai|samurai|ojou)$/.test(voiceId)) src = src.replace(/、おはようございます([。！!]?)$/, (m, p) => '、' + { joutai: 'おはよう', samurai: 'おはようでござる', ojou: 'ごきげんよう' }[voiceId] + (p || '。'));
     if (/^(keitai|samurai|ojou)$/.test(voiceId)) src = src.replace(/([てで])くれ([。！!]?)$/, '$1ください$2');
     if (/^(keitai|samurai|ojou)$/.test(voiceId)) src = src.replace(/^([^、。]*ほうが)いいよ、/, (m, a) => a + { keitai: 'いいですよ', samurai: 'よいぞ', ojou: 'よろしくてよ' }[voiceId] + '、');
-    if (/^\s*right\s*,/i.test(enText)) src = src.replace(/^(?:そう(?:です|だ)?(?:ね)?|そうだね|その通り|右)、/, 'さあ、');
+    if (/^\s*right\s*,\s*(?:then\s*,\s*)?(?:(?:everyone|everybody|kids|children|guys|folks|team|class|boys|girls|ladies|gentlemen|lads|gang|you (?:two|three|lot|all))\b|let['’]?s\b|let us\b|shall we\b|(?:it's\s+)?time (?:for|to)\b|off (?:we|you) go\b|here we go\b|back to work\b|we'd better\b|who['’]?s (?:ready|hungry|first|next)\b|are (?:we|you) (?:all )?ready\b)/i.test(enText) && !/\b(?:then|and|or|turn|go)\s+(?:left|right|straight|north|south|east|west)\b/i.test(enText) && !(/\bleft\b/i.test(enText) && /左/.test(src))) src = src.replace(/^(?:そう(?:です|だ)?(?:ね)?|そうだね|その通り|右)、/, 'さあ、');
     if (/^\s*(?:good ?night|night(?: night)?|nighty night)\s*,[^.]*,\s*see you\b/i.test(enText)) src = src.replace(/^(おやすみ(?:なさい)?、[^、。]{1,8})、(?=[^、。]+[。！!]?$)/, '$1。');
     if ((en.imperative || /^\s*(?:have fun|have a good time|enjoy\b[^,]*|rest well|take it easy|drive safely|stay warm|stay safe|be good)\s*,/i.test(enText)) && /,\s*see you\b/i.test(enText) && /^(keitai|samurai|ojou)$/.test(voiceId)) src = src.replace(/^([^、。]{2,}[てで])、(?=[^、。]+[。！!]?$)/, '$1' + { keitai: 'ください', samurai: 'くだされ', ojou: 'くださいまし' }[voiceId] + '、');
     if (/\bhow are you\b/i.test(enText) && voiceId !== 'joutai') src = src.replace(/、元気[？?]$/, '、お元気ですか？');
@@ -1801,25 +1803,30 @@
       }
     }
     if (voiceId === 'joutai') src = src.replace(/(て?い)ますから/g, '$1るから').replace(/([ぁ-ん一-龠々])りますから/g, '$1るから').replace(/しますから/g, 'するから').replace(/([^な])ですから/g, '$1だから');
-    if (/^\s*(good night|night night|nighty night)\s*,?\s*(sweet dreams|sleep tight|sleep well)\s*[.!]*\s*$/i.test(enText)) src = 'おやすみなさい。';
-    else if (/^\s*(good night|night night|nighty night)\s*,?\s*(sweet dreams|sleep tight|sleep well)\s*,\s*(?:my\s+)?[a-z]+(?:\s+[a-z]+)?\s*[.!]?\s*$/i.test(enText)) {
-      const m = src.match(/、([^、。！!]{1,8})[。！!]?$/);
-      if (m && !/(?:て|で|ね)$/.test(m[1])) { src = 'おやすみ、' + m[1] + '。'; vocTail = m[1]; }
+    const whose = !enText || !/\b[A-Z][a-z]*no\b(?!['’])/.test(enText) && /['’]s\b|s['’](?=\W|$)|\b(?:whose|mine|yours|ours|hers|his|theirs|own|belongs?|my|your|our|her|their)\b/i.test(enText.replace(/\b(?:it|that|this|what|who|he|she|there|here|let|where|how|when)['’]s\b/gi, '').replace(/\b(?:my|your|his|her) name\b/gi, ''));
+    if (tk && whose) src = src.replace(/([^、。！!？?…])の(です)?(か)?(?=[。！!？?…‥]*$)/, (m, a, d, k, at, all) => {
+      if (!d && !/[？?]/.test(all.slice(at))) return m;
+      if (tk.tokenize(all.slice(0, at + 2)).pop().surface_form !== 'の') return m;
+      const t = tk.tokenize(all.slice(0, at + 1)), l = t[t.length - 1];
+      return l && l.pos === '名詞' && l.pos_detail_1 !== '非自立' && !/^(?:何|なん|本当|ほんとう)$/.test(l.surface_form) ? a + 'のものです' + (k || !d ? 'か' : '') : m;
+    });
+    src = src.replace(/お休みなさい(?=[、。！!]|$)/g, 'おやすみなさい');
+    const nameLike = s => !!tk && tk.tokenize(s).every((x, i, t) => (i === t.length - 1 ? x.pos === '名詞' && x.pos_detail_1 !== '副詞可能' : /^(?:名詞|接頭詞|形容詞|連体詞)$/.test(x.pos) || /^[のと]$/.test(x.surface_form)));
+    if (/^\s*(?:(?:good ?night|night(?: night)?)\s*,\s*)?sleep (?:well|tight)\b/i.test(enText)) src = src.replace(/(^(?!どうぞ(?:お休み|おやすみ))[^、。！!]+|[、。！!](?:今(?:夜|日|晩)は)?(?!どうぞ(?:お休み|おやすみ))[^、。！!はが]+)(?:お休み|おやすみ)(?:なさい)?(?:ませ)?ね?(?=、([^、。！!？?]{1,12})[。！!]?$)/, (m, a, v) => nameLike(v) ? a + '休んでください' : m).replace(/((?:^|[、。！!])(?!どうぞ(?:お休み|おやすみ))[^、。！!]+)(?:お休み|おやすみ)なさい(?:ませ)?ね?(?=[、。！!]|$)/, '$1休んでください').replace(/((?:^|[、。！!])(?:どうぞ|今夜は|今日は|今晩は)*(?:(?:ゆっくりと?|ぐっすり|しっかり|たっぷり|ちゃんと|よく)|[^、。！!はがもで]*して))(?:お休み|おやすみ)(?:なさい)?(?:ませ)?ね?(?=[、。！!]|$)/, '$1休んでください').replace(/(^|[、。！!])(?:どうぞ)?(?:お休み|おやすみ)(?:なさい)?(?:ませ)?ね?(?=[、。！!]|$)/, (m, a) => /^おやすみ$/.test(m.slice(a.length)) ? m : a + 'おやすみなさい');
+    if (/(?:^|[,.!;]\s*|\b(?:night|well|tight)\s+and\s+)sweet dreams\b(?=\s*(?:$|[,.!;?—]|(?:and|to|tonight|until|till)\b))/i.test(enText) && !/ました/.test(src) && !/\b(?:had|have|has|having|need|want|is|are|about|of)\b[^.!?]*\bsweet dreams\b|\bsweet dreams\b[^.!?]*\b(?:are|is|were|was|can|could|may|might|will|would|makes?|made|helps?|helped|come|came|keep|kept|leave|left|give|gave)\b|\bsweet dreams\s*,\s*(?:for|they|it|as|when|if|like|unlike|on|in|at|after|before|though|or|not|according)\b/i.test(enText)) {
+      const D = '((?:良い|よい|いい|素敵な|すてきな)夢)';
+      src = src.replace(new RegExp('(^|[。！!]|おやすみ(?:なさい)?、)' + D + '(?:を(?:(?:見て|みて)ね)?(?=[、。！!]|$)|(?:を(?:見て|みて)|だ|です)?(?=[。！!]|$|、(?!(?!.*(?:愛して|大好き)).*(?:です|ます|た|だ|い|る)(?:ね|よ|よね)?[。！!]?$)))'), '$1$2を');
+      const m = /^\s*sweet dreams\b/i.test(enText) && !/\bnight\b/i.test(enText + ' ' + (opts.prevEn || '')) && src.match(new RegExp('^' + D + 'を(?:([、。！!])(.*))?$'));
+      if (m) {
+        const voc = m[3] && /^\s*sweet dreams\s*,\s*(?!(?:love you|see you|miss you|talk soon|sleep|rest|good ?night)\b)(?:my\s+)?[a-z]+(?:\s+[a-z]+)?\s*[.!]?\s*$/i.test(enText) && m[3].match(/^([^、。！!]{1,10})([。！!]?)$/);
+        const mid = !voc && /^\s*sweet dreams\s*,\s*(?:my\s+)?[a-z]+(?:\s+[a-z]+)?\s*,/i.test(enText) && m[2] === '、' && m[3].match(/^([^、。！!]{1,8})、(.+)$/);
+        if (mid) src = 'おやすみ、' + mid[1] + '、' + m[1] + 'を。' + mid[2];
+        else src = voc ? 'おやすみ、' + voc[1] + '、' + m[1] + 'を' + (voc[2] || '。') : 'おやすみなさい、' + m[1] + 'を' + (m[3] ? '。' : m[2] || '。') + (m[3] || '');
+        if (voc) vocTail = voc[1];
+      }
     }
-    else if (/^\s*(good night|night night|nighty night|night)\s*,\s*(?:my\s+)?[a-z]+(?:\s+[a-z]+)?\s*,\s*(sweet dreams|sleep tight|sleep well)\s*[.!]?\s*$/i.test(enText)) {
-      const m = src.replace(/、(?:良い|よい|いい|素敵な|すてきな)夢(?:を(?:見て|みて)?(?:ください|ね)?)?[。！!]?$/, '。').match(/^おやすみ(?:なさい)?、([^、。！!]{1,8})。$/);
-      if (m) { src = 'おやすみ、' + m[1] + '。'; vocTail = m[1]; }
-    }
-    else if (/^\s*sleep (?:well|tight)\s*,\s*(?:dad|mum|mom|daddy|mummy|gran|granny|grandad|grandpa|grandma|nan|nana)\s*[.!]?\s*$/i.test(enText)) {
-      const m = src.match(/、([^、。！!]{1,8})[。！!]?$/);
-      if (m && !/(?:て|で|ね)$/.test(m[1])) { src = 'おやすみ、' + m[1] + '。'; vocTail = m[1]; }
-    }
-    if (/^\s*what an?\b/i.test(enText) && /^なんて[^、。]*[^、。うょのね]！$/.test(src)) src = src.replace(/！$/, 'でしょう！');
-    if (/^\s*sweet dreams\b/i.test(enText)) {
-      const voc = /^\s*sweet dreams\s*,\s*(?:my\s+)?[a-z]+(?:\s+[a-z]+)?\s*[.!]?\s*$/i.test(enText);
-      src = src.replace(/^(?:良い|よい|いい|素敵な|すてきな)夢(?:を(?:見て|みて)?(?:ください|ね)?|だ|です)?[、。]/, voc ? 'おやすみ、' : 'おやすみなさい。');
-      if (voc) { const m = src.match(/^おやすみ、([^、。！!]+)[。！!]?$/); if (m) vocTail = m[1]; }
-    }
+    if (/(?:^|[,.!;]\s*|\b(?:now|and)\s+)sleep (?:well|tight)\b/i.test(enText) && !/\b(?:can|could|may|might|will|did|do|able to|get to|manage to|managed to)\b[^.!?]*\bsleep\b|\b(?:i|we|he|she|they)\b[^.!?,]*\bsleep\b/i.test(enText)) src = src.replace(/^((?:.*[^ぁ-んァ-ヶー一-龠々])?[^、。！!]*)眠れ(?=(?:[、。！!](?!.*(?:です|ます|だ|た)[。！!]?$)|$))/, '$1眠って');
+    if (/^\s*what an?\b/i.test(enText) && /^なんて[^、。！!？?]*[^、。うょのね！!？?]！$/.test(src)) src = src.replace(/！$/, 'でしょう！');
     if (voiceId === 'ojou') src = src.replace(/(^|[^お])会いましょう(?!か)/g, '$1お会いしましょう');
     if (tk && (voiceId === 'joutai' || voiceId === 'samurai')) {
       const m = src.match(/^([^、。]*?)ましょう、/);
@@ -1829,20 +1836,23 @@
         if (u) src = t.slice(0, -1).map(z => z.surface_form).join('') + u + (voiceId === 'samurai' ? 'ぞ' : '') + src.slice(m[0].length - 1);
       }
     }
-    const bye = src.match(/([、。])((?:また明日|また朝に|またね|また後で|また来週|また来月|また来年|また週末|また今度|また次回|じゃあね|元気で|おやすみ(?:なさい)?|(?:良い|よい|いい|素敵な|すてきな)(?:一日|週末|旅|夜)を)(?:ね)?)([。！!]?)$/);
+    const bye = src.match(/([、。])((?:また明日|また朝に|またね|また後で|また来週|また来月|また来年|また週末|また今度|また次回|じゃあね|元気で|おやすみ(?:なさい)?|(?:良い|よい|いい|素敵な|すてきな)(?:一日|週末|旅|夜|夢)を)(?:ね)?)([。！!]?)$/);
     if (bye) src = src.slice(0, bye.index) + '。';
+    const bareVoc = !!bye && tk && /^[^、。！!？?]{1,14}。$/.test(src) && (t => t.length > 0 && t[t.length - 1].pos === '名詞' && t.every(x => /^(?:名詞|接頭詞|形容詞|連体詞)$/.test(x.pos) || x.surface_form === 'の'))(tk.tokenize(src.slice(0, -1)));
     let tailVoc = null;
     if (!vocTail) {
       const m = src.match(/^(.{2,}?[^。、])。([ァ-ヶー・]{2,8}|愛しい人)。$/);
       if (m && (/,\s*[A-Z][a-z]+\s*(?:,[^,]*)?[.!]?\s*$/.test(enText) || /,\s*(?:my\s+)?(?:darling|sweetheart|honey|dear|love|pet|mate|sweetie)\s*(?:,[^,]*)?[.!]?\s*$/i.test(enText))) { src = m[1] + '。'; tailVoc = '、' + m[2] + '。'; }
     }
     if (!vocTail && (/,\s*(?:my\s+(?:(?:little|dear|sweet|brave|darling|precious|lovely)\s+)?[a-z]+|(?:my\s+)?(?:little one|darling|sweetheart|honey|dear|kids|children|everyone|everybody|guys|buddy|son|sweetie|mate|love|kiddo|pal|champ|you two|you lot|folks|pet))\s*(?:,[^,]*)?[.!]?\s*$/i.test(enText)
-        || (/,\s*[A-Z][a-z]+\s*[.!]?\s*$/.test(enText) && /、[ァ-ヶー・]{2,8}[。！!]?$/.test(src))
+        || (/,\s*[A-Z][a-z]+\s*[.!]?\s*$/.test(enText) && /、[ァ-ヶー・]{2,8}(?:さん|くん|君|ちゃん)?[。！!]?$/.test(src))
         || (/^[^,]+,\s*(?:Mr|Mrs|Ms|Miss|Dr)\.?\s+[A-Z][a-z]+\s*[.!]?\s*$/.test(enText) && !/^\s*(?:good (?:morning|afternoon|evening|night)|hello|hi|hey|goodbye|bye|morning)\s*,/i.test(enText) && /、[^、。！!？?]{1,6}(?:さん|先生|博士)[。！!]?$/.test(src))
-        || (/^\s*(?:\S+\s+){3,}\S+,\s*(?:(?:auntie|aunty|aunt|uncle|cousin|nan|gran|grandma|grandad|grandpa)\s+[A-Z][a-z]+|dad|mum|mom|gran|granny|grandad|grandpa|grandma|nan|nana|auntie|uncle)\s*[.!]?\s*$/i.test(enText) && /、[^、。！!？?]{1,8}[。！!]?$/.test(src))
+        || (/^\s*(?:(?:\S+\s+){3,}\S+|(?:(?:good ?night|night(?: night)?)\s*,\s*)?(?:sleep (?:well|tight)|sweet dreams)),\s*(?:(?:auntie|aunty|aunt|uncle|cousin|nan|gran|grandma|grandad|grandpa)\s+[A-Z][a-z]+|dad|mum|mom|gran|granny|grandad|grandpa|grandma|nan|nana|auntie|uncle)\s*[.!]?\s*$/i.test(enText) && /、[^、。！!？?]{1,8}[。！!]?$/.test(src))
+        || (tk && /^\s*(?:(?:good ?night|night(?: night)?)\s*,\s*)?(?:sleep (?:well|tight)|sweet dreams)\s*,\s*(?!(?:see|and|i|have|don['’]?t|it|we|get|love|good|until|till|talk|rest|night|tomorrow)\b)[a-z'’]+(?:\s+[a-z'’]+){0,2}\s*[.!]?\s*$/i.test(enText)
+          && (v => v && nameLike(v[1]))(src.match(/、([^、。！!？?]{1,12})[。！!]?$/)))
         || (bye && /,\s*[A-Z][a-z]+\s*,[^,]+$/.test(enText) && /、[ァ-ヶー・]{2,8}[。！!]?$/.test(src)))) {
-      const m = src.match(/^(.{4,})、([^、。！!？?]{1,8})([。！!]?)$/);
-      if (m && (/[てでいうくぐすつぬぶむるをぞれろた]$/.test(m[1]) || /(?:ます|です|だ|た|る|い)[ねよ]$/.test(m[1]) || /^(?:さようなら|バイバイ|こんにちは|こんばんは|おはよう(?:ございます)?)$/.test(m[1]) && /^\s*\w+,\s*(?:love|pet|petal|mate|darling|sweetheart|honey|dear|kiddo|pal|champ|sweetie)\s*,/i.test(enText))) { src = m[1] + '。';
+      const m = src.match(/^(.{4,}|[寝休眠].{2,})、([^、。！!？?]{1,12})([。！!]?)$/);
+      if (m && (/[てでいうくぐすつぬぶむるをぞれろた]$/.test(m[1]) || /(?:ます|です|だ|た|る|い)[ねよ]$/.test(m[1]) || !/^おやすみ(?:なさい)?$/.test(m[1]) && nameLike(m[2]) && /^\s*(?:(?:good ?night|night(?: night)?)\s*,\s*)?(?:sleep (?:well|tight)|sweet dreams)\s*,/i.test(enText) || /^(?:さようなら|バイバイ|こんにちは|こんばんは|おはよう(?:ございます)?)$/.test(m[1]) && /^\s*\w+,\s*(?:love|pet|petal|mate|darling|sweetheart|honey|dear|kiddo|pal|champ|sweetie)\s*,/i.test(enText))) { src = m[1] + '。';
         const fam = { samurai: { 'おばあちゃん': '祖母上', 'おじいちゃん': '祖父上', 'お母さん': '母上', 'お父さん': '父上', 'ママ': '母上', 'パパ': '父上' }, ojou: { 'おばあちゃん': 'おばあ様', 'おじいちゃん': 'おじい様', 'お母さん': 'お母様', 'お父さん': 'お父様', 'ママ': 'お母様', 'パパ': 'お父様' } }[voiceId];
         const titled = voiceId === 'samurai' && /,\s*(?:Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+\s*[.!]?\s*$/.test(enText) ? m[2].replace(/さん$/, '殿') : m[2];
         tailVoc = '、' + ((fam && fam[m[2]]) || titled) + (m[3] || '。'); }
@@ -1864,7 +1874,7 @@
       if (vocTail) {
         const vt = vocTail.replace(/^私の/, '');
         const j = a.findIndex(s => s.t.endsWith(vt));
-        if (j >= 0) { let k = j + 1; while (k < a.length && !/^[。！!？?]/.test(a[k].t)) k++; a = a.slice(0, j + 1).concat(k < a.length ? a.slice(k) : [{ t: '。' }]); }
+        if (j >= 0) { let k = j + 1; while (k < a.length && !/^[。！!？?、]/.test(a[k].t)) k++; a = a.slice(0, j + 1).concat(k < a.length ? a.slice(k) : [{ t: '。' }]); }
       }
       if (voiceId === 'joutai' || voiceId === 'samurai') for (let i = 0; i + 1 < a.length; i++) if (/お会い$/.test(a[i].t) && /^しよう/.test(a[i + 1].t)) { a[i].t = a[i].t.replace(/お会い$/, '会'); a[i + 1].t = a[i + 1].t.replace(/^しよう/, 'おう'); }
       for (let i = 0; i < a.length; i++) {
@@ -1872,7 +1882,11 @@
         if (/^(?:さようなら|バイバイ)$/.test(a[i].t) && a[i + 1] && /^(?:です|だ)(?=[、。！!]|$)/.test(a[i + 1].t)) a[i + 1].t = a[i + 1].t.replace(/^(?:です|だ)/, '');
       }
       const tv = tailVoc && tailVoc.replace(/^、私の/, '、' + ({ samurai: '拙者の', ojou: 'わたくしの' }[voiceId] || '私の'));
-      if (tailVoc && bye) { const last = a.pop(); a.push({ t: tv.replace(/[。！!]$/, '') }); a.push(last); }
+      if (tailVoc && bye) {
+        const last = a.pop(), dot = bye[1] === '。', l = a[a.length - 1];
+        if (dot && l && /[。！!]$/.test(l.t)) { a.pop(); if (l.t.length > 1) a.push({ ...l, t: l.t.slice(0, -1) }); }
+        a.push({ t: tv.replace(/[。！!]$/, '') + (dot ? '。' : '') }); a.push(last);
+      }
       else if (tailVoc) { const l = a[a.length - 1]; if (l && l.t === '。') a.pop(); else if (l && /[。！!]$/.test(l.t)) a[a.length - 1] = { ...l, t: l.t.slice(0, -1) }; a.push({ t: tv }); }
       if (greetVoc) { const s = a.map(x => x.t).join(''); const t = s.replace(/(、[^、。！!？?]{1,8}?)(?:でござる|でございます|ですわ|ですの|です|だ)([。！!]?)$/, '$1$2'); if (t !== s) a = [{ t }]; }
       if (greetVoc && /^(keitai|samurai|ojou)$/.test(voiceId)) {
@@ -1881,6 +1895,10 @@
         const t2 = t !== s ? t : s.replace(/^また([^、。！!？?]{1,8}?)に?ね?、/, (m, w) => ({ keitai: m, samurai: 'また' + w + 'に会おうぞ、', ojou: 'また' + w + 'にお会いいたしましょう、' }[voiceId]));
         if (t2 !== s) a = [{ t: t2 }];
       }
+      { const C = '(?:でござる[ぞなよ]?|でございます|ですわね?|ですのよ?|ですこと|です|だよ|だ)';
+        for (const re of [new RegExp('(?<=おやすみなさい' + (/\b(?:night|sleep|dreams?|bed)\b/i.test(enText) ? '|(?:^|[、。！!])おやすみ' : '') + ')' + C + '(?=[、。！!]|$)'), new RegExp('(?<=(?:^|[。、！!？?])(?:まさか|わあ|わー|うわあ|うわー|えっ|へえ|ええっ))' + C + '(?=[！!。])'), bareVoc && new RegExp('(?<=^[^、。！!？?]+?)' + C + '(?=[、。])')]) {
+          const m = re && join(a).match(re); if (m) a = splice(a, m.index, m.index + m[0].length, '').filter(x => x.t || x.o);
+        } }
       { const s = a.map(x => x.t).join(''); const t = s.replace(/どうぞ(?:でござる|でございます|ですわ|ですの|です|だ)([。！!]?)$/, 'どうぞ$1'); if (t !== s) a = [{ t }]; }
       { const s = a.map(x => x.t).join(''); const t = s.replace(/、(おはよう|ごきげんよう)(?:ですわ|ですの|です|だ)([。！!]?)$/, '、$1$2'); if (t !== s) a = [{ t }]; }
       return a;

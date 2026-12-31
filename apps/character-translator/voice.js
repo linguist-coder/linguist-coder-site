@@ -700,6 +700,17 @@
       const m = pieces[i][0].match(PARTING); if (!m) continue;
       pieces.splice(i, 1, [m[1] + '会いましょう', true], [m[2] + (m[3] ? '' : m[4]), m[3] ? true : pieces[i][1], true], ...(m[3] ? [[m[3] + m[4], pieces[i][1]]] : [])); break;
     }
+    if ((OPT.voc || /夢を、おやすみなさい/.test(pieces.map(p => p[0]).join('、'))) && (voiceId === 'professor' || voiceId === 'cat') && pieces.length) {
+      for (let i = 0; i < pieces.length; i++) { const g = pieces[i][0].match(new RegExp('^(' + NAME + '|[^、。]*夢を)、(おやすみなさい[。！!]?)$')); if (g) { pieces.splice(i, 1, [g[1], true, true], [g[2], pieces[i][1]]); break; } }
+      const WISHED = '(?!また|おやすみ|愛して|朝|明日)[^、。！!？?]{1,12}';
+      const l = pieces.length - 1, w = pieces[l][0].match(new RegExp('^(.*夢を|.*お休み(?:ください|下さい))、(' + WISHED + '[。！!]?)$')), pv = l > 0 && pieces[l - 1];
+      const wn = pieces[l][0].match(new RegExp('^(.*(?:眠って|寝て|休んで|夢を見て)(?:ください|下さい))ね、(' + WISHED + '[。！!]?)$'));
+      const wg = !/夢を/.test(pieces[l][0]) && pieces[l][0].match(new RegExp('^([^、。]+(?:、[^、。]+)*)、(おやすみ(?:なさい)?)、(' + WISHED + '[。！!]?)$'));
+      if (wg) pieces.splice(l, 1, [wg[1], true, true], [wg[2], true], [wg[3], pieces[l][1], true]);
+      else if (wn) pieces.splice(l, 1, [wn[1], true], [wn[2], pieces[l][1], true]);
+      else if (w) pieces.splice(l, 1, [w[1].replace(/お休み(?=(?:ください|下さい)$)/, '休んで'), true], [w[2], pieces[l][1], true]);
+      else if (pv && pv[1] && /(?:眠って|寝て|休んで|休み|夢を見て)(?:ください|下さい)$/.test(pv[0]) && new RegExp('^' + WISHED + '[。！!]?$').test(pieces[l][0])) pieces[l][2] = true;
+    }
     for (const [raw, commaAfter, name] of pieces) {
       const pm = raw.match(PUNCT); let punct = pm ? pm[0].trim() : '。';
       let core = pm ? raw.slice(0, raw.length - pm[0].length) : raw;
