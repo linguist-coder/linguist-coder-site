@@ -1,0 +1,47 @@
+---
+title: "How to Find Overset Text in Illustrator with the AI Assistant"
+date: 2027-01-02
+updated: 2027-01-02
+permalink: "/2027/01/find-overset-text-illustrator.html"
+tags: ["Illustrator", "overset", "AI"]
+layout: post.njk
+---
+<p>When text doesn't fit its frame, Illustrator hides the rest and marks the frame with a small red plus. This is called overset text. On a crowded artboard the mark is easy to miss, and I couldn't find a command that lists the frames. In Illustrator 2027, I got the AI Assistant (beta) to list them in a test file. I used two prompts in the same chat.</p>
+<figure class="diagram native"><img src="/images/2027/01/find-overset-text-illustrator/fig-red-plus.png" alt="Small text frames in Illustrator, each labeled with a case number. A red plus marks the ones with overset text." width="580" height="322" loading="lazy"></figure>
+
+<p>The mark is at the lower right of Case 18, in the top row.</p>
+<h2 id="two-prompts-to-enter">Two prompts to enter</h2>
+<p>I recommend working on a copy. Illustrator marked my document as changed after the checks, even though the text and the number of frames stayed the same.</p>
+<p>Open the copy, then open the AI Assistant (<a href="https://helpx.adobe.com/illustrator/desktop/use-ai-assistant/automate-tasks-using-ai-assistant.html" target="_blank" rel="noopener">Adobe's instructions</a>). Enter this first:</p>
+<pre style="white-space: pre-wrap;"><code>Run a preflight check on this document
+</code></pre>
+<p>My report had a section called Critical Issues, and the overset text was there. It gave me a count, a range of frame names, and a few examples. I wanted the full list, so I entered a second prompt in the same chat:</p>
+<pre style="white-space: pre-wrap;"><code>List every text frame that has overset text, one per line, with its name and layer. Don't change anything.
+</code></pre>
+<figure class="diagram native"><img src="/images/2027/01/find-overset-text-illustrator/fig-ai-list.png" alt="The AI Assistant&#x27;s list of 22 text frames, each with its name and layer. Hidden and locked frames are noted. The last line says: Nothing in the document was changed." width="702" height="208" loading="lazy"></figure>
+
+<p>This is the list it gave me, joined from three screenshots. The last line says nothing was changed, but Illustrator still treated the document as changed, so I closed it without saving. Each answer took less than a minute.</p>
+<p>If you can't use AI on the file, or you have Illustrator 2026, there's <a href="#use-a-script-instead">a script</a> below.</p>
+<h2 id="how-i-checked-the-list">How I checked the list</h2>
+<p>My test file had 83 text frames, including the labels. I kept a separate record of which ones were overset. Leaving out text inside a symbol, I expected 22.</p>
+<p>The assistant listed all 22 and nothing else. The layers were right too, including a sublayer, and it noted which frames were hidden or locked. The red plus doesn't appear on hidden frames, so you could miss those by eye.</p>
+<p>I have run the preflight prompt twice on this file, and it counted 22 both times. I asked for the list only once. It may not be right every time, so look at the frames themselves before you rely on it.</p>
+<h2 id="what-to-know-before-you-use-it">What to know before you use it</h2>
+<ul>
+<li><strong>Two of the 22 weren't missing any words.</strong> Only spaces or empty lines didn't fit. The list didn't separate them from the other 20.</li>
+<li><strong>Text inside symbols wasn't in the list.</strong> My file has one symbol with overset text, and it wasn't mentioned.</li>
+<li><strong>All the overset frames in my file had names</strong> like "Case 18". I don't know how it points to frames without names.</li>
+<li><strong>The assistant reported a size limit.</strong> It said it had to read the 83 frames again in smaller batches.</li>
+<li><strong>I couldn't tell whether this used credits.</strong> The first time I used the panel, it said some actions use credits from your plan. I saw no number before or after.</li>
+</ul>
+<p>The panel also offered a button called "Fix Critical Issues". I didn't try it.</p>
+<h2 id="use-a-script-instead">Use a script instead</h2>
+<p>I wrote a script that makes a similar list. For each frame it shows the beginning of the text that doesn't fit, which I didn't ask the assistant for.</p>
+<p>Download <a href="https://github.com/linguist-coder/illustrator-list-overset-text/releases/latest/download/list-overset-text.jsx" target="_blank" rel="noopener">list-overset-text.jsx</a>, open your document, choose <strong>File &gt; Scripts &gt; Other Script</strong>, and pick the file.</p>
+<figure class="diagram native"><img src="/images/2027/01/find-overset-text-illustrator/fig-script-result.png" alt="The script&#x27;s dialog: 20 of 83 text frames have cut-off text, followed by a list with the layer, the frame name, the start of the text and the cut-off part." width="738" height="580" loading="lazy"></figure>
+
+<p><strong>Close</strong> keeps your current selection. <strong>Select frames</strong> replaces it with the listed frames that Illustrator can select. In my file that was 15 of the 20, because the others were locked or hidden. For Case 35, Illustrator selected the whole group. The script doesn't edit the document, but Illustrator may ask you to save after the selection changes.</p>
+<p>It listed 20 frames in the same file, because it skips the ones where only spaces or empty lines don't fit. It doesn't check text inside symbols either. If the dialog says "Check incomplete", the script couldn't read some of the frames. It tells you how many, but not which ones.</p>
+<p>I also had OpenAI's Codex write a separate test file without seeing the script. It has 96 frames, 45 of them with cut-off text. On the first run, the code that builds the file couldn't create the frames after number 62. I had Claude move the step that hides the layers to the end. The expected results stayed the same. The script found all 45 and none of the others, in both 2027 and 2026. In 2026 I ran only the parts that find and select the frames, so I haven't tried the menu command or the dialog there.</p>
+<p>I haven't tried the script or the prompts on a Mac or on a large production file.</p>
+<p>For the InDesign version of this problem, see <a href="https://www.linguist-coder.com/2026/02/detecting-text-overset-in-indesign.html">Detecting Text Overset in InDesign</a>.</p>
